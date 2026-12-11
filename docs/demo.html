@@ -59,6 +59,7 @@ body.busy #cms,body.busy .ctl,body.busy #rels{pointer-events:none;opacity:.7}
 <svg id="ecg" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="M0 20H200L212 6L226 34L238 20H600"/><path class="pl" pathLength="400" d="M0 20H200L212 6L226 34L238 20H600"/></svg>
 <h1>Ship screens, not releases.</h1>
 <p>Pulse lets a team change what a Flutter app shows without a new app version. Edit on the left, publish, and watch the real device follow.</p>
+<p style="font-size:12px;margin-top:4px">Illustrative demo. The countdown is a hypothetical post-Milestone 1 component used to show <code>minSdk</code> fallback; it is not in the M1 contract.</p>
 <div class="row"><button class="btn" id="play">Play the story</button><button class="btn dark" id="reset">Reset</button><div id="cap" role="status" aria-live="polite">Or try it yourself: add a component, then publish.</div></div>
 </header>
 <main>
@@ -83,6 +84,7 @@ body.busy #cms,body.busy .ctl,body.busy #rels{pointer-events:none;opacity:.7}
 <script>
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms)),clone=o=>JSON.parse(JSON.stringify(o));
 const V=s=>s.split(".").map(Number),gte=(a,b)=>{a=V(a);b=V(b);for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];return true};
+let uid=0;const idify=n=>{if(!n.id)n.id=n.type+"-"+(++uid);if(n.fallback)idify(n.fallback);return n};
 const PROV={todays_events:["Robotics workshop · 4 pm","Open mic · 6 pm","Hack night · 9 pm"]};
 const TPL={
  text:()=>({type:"text",props:{value:"New text"}}),
@@ -93,6 +95,7 @@ const TPL={
  divider:()=>({type:"divider",props:{}})};
 const seed={home:[{type:"text",props:{value:"What's on at campus"}},{type:"list",props:{provider:"todays_events"}}],
  fest:[{type:"text",props:{value:"Tech Fest 2027"}},{type:"text",props:{value:"Jan 15 · Main auditorium · Free entry"}},TPL.button()]};
+Object.values(seed).forEach(a=>a.forEach(idify));
 const NAMES={home:"Home",fest:"Tech Fest"};
 let draft=clone(seed),rels=[{n:1,s:clone(seed)}],active=0,phone=0,online=true,stack=["home"],cur="home",sel=-1,playing=false;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -132,7 +135,7 @@ function sync(){if(online&&phone!==active){phone=active;paint2(true)}else paint2
 function beat(){const e=$("ecg");e.classList.remove("beat");void e.getBoundingClientRect();e.classList.add("beat")}
 function cms(){
  $("tabs").replaceChildren(...Object.keys(NAMES).map(k=>{const b=el("button","tab"+(k===cur?" on":""),NAMES[k]);b.onclick=()=>{cur=k;sel=-1;cms()};return b}));
- $("pal").replaceChildren(...Object.keys(TPL).map(k=>{const b=el("button",0,"+ "+k);b.onclick=()=>{draft[cur].push(TPL[k]());sel=draft[cur].length-1;cms()};return b}));
+ $("pal").replaceChildren(...Object.keys(TPL).map(k=>{const b=el("button",0,"+ "+k);if(k==="countdown")b.title="Hypothetical post-M1 component, used to show minSdk fallback";b.onclick=()=>{draft[cur].push(idify(TPL[k]()));sel=draft[cur].length-1;cms()};return b}));
  const t=$("tree");t.replaceChildren();
  draft[cur].forEach((n,i)=>{const li=el("li",i===sel?"sel":"");li.append(el("b",0,n.type),el("span",0,Object.values(n.props||{}).join(" · ")));
   [["↑",-1],["↓",1],["✕",0]].forEach(([g,d])=>{const b=el("button","btn ghost",g);b.setAttribute("aria-label",d?"Move":"Remove");
@@ -143,7 +146,7 @@ function cms(){
   i.oninput=()=>{n.props[k]=typeof v==="number"?+i.value:i.value;paint1();$("js").textContent=json()};l.append(i);pr.append(l)});
  $("js").textContent=json();paint1();
 }
-const json=()=>JSON.stringify({schemaVersion:1,screenId:cur,root:{type:"column",children:draft[cur]}},null,1);
+const json=()=>JSON.stringify({schemaVersion:1,screenId:cur,root:{id:"root",type:"column",children:draft[cur]}},null,1);
 function chips(){const r=$("rels");r.replaceChildren();
  rels.forEach((x,i)=>{const c=el("div","chip"+(i===active?" on":""),"Release #"+x.n);
   if(i===active)c.append(el("i",0,"● Production"));else{const b=el("button","btn ghost","Make active");b.onclick=()=>{active=i;chips();sync()};c.append(b)}r.append(c)})}
@@ -155,7 +158,7 @@ $("reset").onclick=()=>location.reload();
 async function say(t,ms){$("cap").textContent=t;await sleep(ms)}
 $("play").onclick=async()=>{
  if(playing)return;playing=true;document.body.classList.add("busy");$("play").disabled=true;
- cur="home";sel=-1;draft.home.splice(1,0,TPL.countdown());sel=1;cms();
+ cur="home";sel=-1;draft.home.splice(1,0,idify(TPL.countdown()));sel=1;cms();
  await say("A marketer adds a countdown to the home screen.",2200);
  await say("The draft preview updates instantly. The real app is untouched.",2600);
  await say("Publish: release #2 becomes the active Production release.",1200);publish();

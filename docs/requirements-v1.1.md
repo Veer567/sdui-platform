@@ -2,6 +2,8 @@
 
 Vir · Version 1.1 draft · 8 December 2026
 
+> **Status note (2026-12-11).** This is the product requirements document, kept for context. For building Milestone 1, [`SPEC.md`](SPEC.md) is the source of truth and wins where they disagree. Contradictions were resolved in [decision 0001](decisions/0001-reconcile-planning-documents.md). Main differences: Editors publish to Development only in M1; a release is created in Development and *promoted* unchanged to Production; operational analytics and per-key quotas move out of M1.
+
 ## Document control
 
 | Field | Value |
@@ -311,7 +313,8 @@ Components reference colours, typography and spacing by token name (for example 
         "action": { "type": "navigate", "screenId": "tech-fest" } },
       { "id": "today", "type": "list",
         "props": { "provider": "todays_events", "emptyText": "No events today" },
-        "itemTemplate": { "type": "card", "props": { "title": "{{item.title}}" } } }
+        "itemTemplate": { "id": "event-card", "type": "card", "children": [
+          { "id": "event-title", "type": "text", "props": { "value": "{{item.title}}" } } ] } }
     ]
   }
 }

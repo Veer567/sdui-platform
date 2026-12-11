@@ -2,6 +2,8 @@
 
 Vir · Version 1.0 draft · 8 December 2026 · Based on V1 Requirements Specification 1.1
 
+> **Status note (2026-12-11).** This plan is guidance. [`SPEC.md`](SPEC.md) and [`AGENTS.md`](../AGENTS.md) win where they disagree. Lines changed to remove contradictions are marked *(reconciled)*; the full list is in [decision 0001](decisions/0001-reconcile-planning-documents.md).
+
 ## 1. Overview
 
 This plan turns Milestone 1 of the revised specification into ordered phases, tasks and checkpoints. Milestone 1 ends when a developer can integrate the SDK into a real Flutter app, an editor can build a screen in the CMS, publish it to Development, verify it on a device, publish the same release to Production and roll it back, with offline caching and safe handling of old app versions.
@@ -64,7 +66,7 @@ pulse/
 - Write `docker-compose.yml` with PostgreSQL and MinIO (local S3-compatible storage standing in for Cloudflare R2).
 - Scaffold the NestJS app with a health endpoint and the Next.js app with a placeholder page.
 - Create the Flutter SDK package and the `campus_events` app depending on it by path.
-- Set up CI: lint, type-check and test for TypeScript packages; `flutter analyze` and `flutter test` for Dart packages.
+- Set up CI: lint, type-check and test for TypeScript packages; `flutter analyze` and `flutter test` for Dart packages; dependency and container vulnerability scanning *(reconciled, SPEC §9)*.
 - Add formatting and lint configuration, commit conventions, `.env.example` files and a README with the one-command start.
 - Write decision records for the stack and repository layout.
 
@@ -83,9 +85,11 @@ The most important week. Every later phase builds on these definitions.
 - Define design token references (`color.*`, `text.*`, `space.*`) and the token set schema.
 - Reserve the localized-text shape (string or map of locale to string) for M2.
 - Encode limits: maximum depth 12, maximum 300 components, payload 256 KB (checked by the validator, since JSON Schema cannot express all of them).
-- Write the TypeScript validator using Ajv, returning errors with component ID and field path.
+- Write the TypeScript validator using Ajv, returning errors with component ID and field path, each marked fatal or non-fatal *(reconciled, C-12)*.
+- Write the type registry: the minimum SDK for each component and action type *(reconciled, C-11)*.
+- Static List items live in `props.items`; every component, including `itemTemplate` and `fallback`, has a unique `id` *(reconciled, C-2, C-5)*.
 - Create fixtures: at least 15 valid screens and 15 invalid ones, each invalid fixture named for the rule it breaks.
-- Generate Dart models from the schemas (for example with quicktype). If the generated code is awkward, hand-write the Dart models and rely on fixture tests for conformance.
+- Generate Dart models from the schemas (for example with quicktype). If the generated code is awkward, hand-write the Dart models and rely on fixture tests for conformance. The Dart validator must reach the same verdict as the TypeScript one on every fixture *(reconciled, C-10)*.
 - Write the component and action reference in `docs/` as you go.
 
 **Done when:** the validator accepts every valid fixture and rejects every invalid one with a clear message; Dart models parse every valid fixture.
@@ -102,9 +106,9 @@ No network yet. The app renders fixtures bundled as assets.
 - Implement the action dispatcher: navigation through the host callback, URL launching with validation, host actions by name, and banner dismissal remembered per banner ID.
 - Implement data providers and item templates with plain field lookup; show the empty state when the provider is missing or returns nothing.
 - Apply accessibility rules: semantic labels, text scaling and 48 × 48 minimum touch targets.
-- Validate parsed screens in Dart (depth, count, required fields) before rendering.
+- Validate parsed screens with the full Dart validator from Phase 1 before rendering *(reconciled, C-10)*.
 - Wire the `campus_events` app to render a home screen fixture with a Banner and a List fed by a `todays_events` provider.
-- Tests: unit tests for parsing, registry, actions and bindings; golden tests for every component in light and dark tokens; all valid fixtures render without exceptions; all invalid fixtures fail safely.
+- Tests: unit tests for parsing, registry, actions and bindings; golden tests for every component with a light and a dark fixture token set *(reconciled: no dark mode in the token schema)*; all valid fixtures render without exceptions; all invalid fixtures fail safely.
 
 **Done when:** editing a fixture file and restarting the app changes the screen with no Dart changes; tapping the banner calls the host navigation callback; the event list renders host data.
 
@@ -117,15 +121,16 @@ No network yet. The app renders fixtures bundled as assets.
 - Create database migrations for the M1 data model (section 5.1), including organization and project IDs even though one tenant is seeded.
 - Integrate Better Auth for CMS sign-in (verify the current recommended way to use it with NestJS before starting). Seed one organization, one project and an Admin user.
 - Build feature modules: `applications`, `environments`, `sdk-keys`, `screens`, `drafts`, `releases`, `tokens`, `sdk-delivery`, `publish-history`.
-- Implement authorization guards checking project membership and role on every CMS endpoint; Editors cannot roll back Production.
+- Implement authorization guards checking project membership and role on every CMS endpoint; Production create, promote and rollback are Admin only *(reconciled, B-6)*.
 - Implement release creation using the composition rule: selected drafts become new screen versions; unselected screens carry over from the target environment's active release; the release also pins the token set version.
+- Implement promotion: activate an existing release of the same application in another environment, unchanged (Development → Production) *(reconciled, B-4)*.
 - Implement activation and rollback as an update of the environment pointer, recorded in publish history.
 - Implement SDK delivery: SDK key lookup, manifest with release ID, token set and screen versions; screen endpoint with compatibility filtering by the client's SDK version header; ETags on both.
 - Define the update-required response for screens that cannot be served safely (decision record).
 - Add rate limiting per SDK key and request size limits.
-- Tests: integration tests for release composition, rollback, compatibility filtering, ETag behaviour and role checks, run against a real PostgreSQL in CI.
+- Tests: integration tests for release composition, promotion, rollback, compatibility filtering, ETag behaviour, role checks and tenant isolation with a second tenant seeded in tests, run against a real PostgreSQL in CI *(reconciled, B-13)*.
 
-**Done when:** using an API client, you can create a screen, save a draft, publish to Development, fetch it through the SDK endpoints, publish to Production and roll back.
+**Done when:** using an API client, you can create a screen, save a draft, publish to Development, fetch it through the SDK endpoints, promote the same release to Production and roll back.
 
 ### Phase 4 — SDK networking, cache and compatibility (week 7)
 
@@ -138,7 +143,7 @@ No network yet. The app renders fixtures bundled as assets.
 - Follow the release ID from the manifest, never version ordering, so rollbacks apply.
 - Trigger update checks at launch, on return to foreground (`WidgetsBindingObserver`) and on a periodic timer.
 - Handle the update-required response by keeping cached content and reporting a diagnostic.
-- Tests: cache replacement and last-known-good, offline rendering, rollback following, and compatibility filtering with a simulated old SDK version.
+- Tests: cache replacement and last-known-good, offline rendering, rollback following, and compatibility filtering with a simulated old SDK version; the emulator test (render, then offline) *(reconciled, SPEC §11)*.
 
 **Done when:** a screen published from the API appears on the device after returning to the app; it still renders in airplane mode; a rollback reaches the device; an app reporting an older SDK version gets the fallback component.
 
@@ -158,12 +163,12 @@ No network yet. The app renders fixtures bundled as assets.
 - Component tree panel: add, remove, select, nest, and move up or down.
 - Properties panel generated from each component's schema, including token pickers and action editors.
 - Keep the visual and JSON editors synchronized through one in-memory screen object.
-- Build `preview_web` (the SDK renderer compiled for Flutter Web) and embed it in an iframe; send the draft JSON with `postMessage`; use sample data for providers.
+- Build `preview_web` (the SDK renderer compiled for Flutter Web; built by the SDK agent, *reconciled*) and embed it in an iframe; send the draft JSON with `postMessage`; use sample data for providers.
 - Show validation errors linked to the component and field.
 
 **Week 10 — Publishing**
 
-- Publish dialog: choose screens to include, target environment and note; show validation results before confirming.
+- Publish dialog: choose screens to include, target environment and note; show validation results before confirming. Promote an existing Development release to Production *(reconciled, B-4)*.
 - Release history per environment with rollback (Admin only for Production).
 - Design token editor for the project.
 - Publish history view.
@@ -232,6 +237,8 @@ Reserved for overruns, bug fixing and polish. If it is not needed, use it to sta
 
 Better Auth manages user and session tables separately.
 
+*(Reconciled.)* Every tenant-scoped table above also carries `organization_id` and `project_id`. Releases belong to an application, so one release can be active in Development and Production at once. `screens.slug` is the contract's `screenId`.
+
 ### 5.2 Milestone 1 API surface
 
 **SDK endpoints** (headers: `X-Pulse-Key`, `X-Pulse-SDK-Version`)
@@ -239,7 +246,7 @@ Better Auth manages user and session tables separately.
 | Method and path | Purpose |
 | --- | --- |
 | GET /v1/sdk/manifest | Active release ID, token set and screen versions; ETag |
-| GET /v1/sdk/screens/{screenId} | Screen content filtered for the SDK version; ETag; update-required response when unsafe |
+| GET /v1/sdk/screens/{screenId} (screenId = screen slug) | Screen content filtered for the SDK version; ETag; update-required response when unsafe |
 | POST /v1/sdk/events | Batch analytics upload |
 
 **CMS endpoints** (session authentication)
@@ -254,21 +261,23 @@ Better Auth manages user and session tables separately.
 | POST /v1/screens/validate | Validate content without saving |
 | POST /v1/applications/{id}/releases | Create a release from selected drafts for a target environment |
 | GET /v1/environments/{id}/releases | Release history |
-| POST /v1/environments/{id}/activate | Activate a release (publish or rollback) |
+| POST /v1/environments/{id}/activate | Activate a release: promote, publish or rollback |
 | GET, PUT /v1/projects/{id}/tokens | Read and update the token set |
 | POST /v1/media/upload-url, POST /v1/media/{id}/complete | Media upload flow |
 | GET /v1/analytics/screens/{id} | View and click counts |
 
 ### 5.3 Phase dependencies
 
-Phase 1 blocks every later phase. Phase 2 and Phase 3 can overlap once the contract is stable. Phase 4 needs Phases 2 and 3. Phase 5 needs Phase 3 and uses the Phase 2 renderer for preview. Phase 6 needs Phases 3, 4 and 5. Phase 7 needs everything.
+Phase 1 blocks every later phase. Phases run strictly in order, with no overlap *(reconciled, SPEC §0)*. Phase 4 needs Phases 2 and 3. Phase 5 needs Phase 3 and uses the Phase 2 renderer for preview. Phase 6 needs Phases 3, 4 and 5. Phase 7 needs everything.
 
 ## 6. Decision records to write
 
 - Monorepo layout and package manager.
 - JSON Schema with Ajv as the contract format, and how Dart models are produced.
 - Binding syntax for data providers (O-11).
-- Compatibility model: `minSdk`, fallbacks and the update-required response.
+- Compatibility model: `minSdk`, type registry, fallbacks and the update-required response.
+- Allowed hosts for remote images.
+- Reconciliation of the planning documents (written: 0001).
 - Release composition and carry-over rule.
 - Cache interface and SQLite schema; eviction, size limit and update interval (O-07).
 - Flutter Web preview and the `postMessage` protocol.
@@ -280,10 +289,10 @@ Phase 1 blocks every later phase. Phase 2 and Phase 3 can overlap once the contr
 | Risk | Response |
 | --- | --- |
 | Schema keeps changing during Phases 2–5 | Increment `schemaVersion` and update fixtures; never edit published fixtures in place |
-| Flutter Web preview harder than expected | Ship the CMS with a simplified React preview first; return to Flutter Web in the buffer week |
+| Flutter Web preview harder than expected | A simplified React preview may be a temporary stopgap, but M1 is not done until the Flutter Web preview works (CMS-4) *(reconciled)* |
 | Better Auth integration friction | Time-box to two days; use its documented Node setup in front of NestJS if needed |
 | Visual editor takes longer | Keep the JSON editor and tree panel; postpone generated property forms for complex props |
-| Schedule slips | Cut in this order: analytics dashboard (keep raw counts), image processing variants (keep plain upload), periodic update timer (keep launch and foreground checks) |
+| Schedule slips | Cut in this order: analytics dashboard (keep raw counts), image processing variants (keep one WebP or JPEG variant plus thumbnail; never deliver originals). The periodic update timer is not cut (SDK-3) *(reconciled)* |
 
 The SDK renderer, contract, releases with rollback, caching and compatibility are never cut. They are the core of the project.
 
