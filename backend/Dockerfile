@@ -16,21 +16,19 @@ RUN pnpm --filter @pulse/backend build
 FROM base AS prod-deps
 RUN pnpm install --frozen-lockfile --prod --filter @pulse/backend...
 
-FROM node:24-alpine AS runtime
-# The backend needs only the node binary. Remove the bundled package managers
-# (npm, corepack, yarn) and their dependencies, and apply OS security updates.
-RUN apk upgrade --no-cache \
-  && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
-    /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
+# Runtime: distroless Node 24. No shell, no BusyBox, no package managers: only the
+# node binary and its libraries. Runs as the non-root user (65532). App files stay
+# root-owned, so the process cannot modify its own code. See docs/decisions/0005.
+FROM gcr.io/distroless/nodejs24-debian13:nonroot AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
-COPY --from=prod-deps --chown=node:node /app/node_modules node_modules
-COPY --from=prod-deps --chown=node:node /app/backend/node_modules backend/node_modules
-COPY --from=build --chown=node:node /app/backend/dist backend/dist
-COPY --chown=node:node backend/package.json backend/
-USER node
+COPY --from=prod-deps /app/node_modules node_modules
+COPY --from=prod-deps /app/backend/node_modules backend/node_modules
+COPY --from=build /app/backend/dist backend/dist
+COPY backend/package.json backend/
 WORKDIR /app/backend
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 \
-  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["node", "dist/main.js"]
+  CMD ["/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+# The image's entrypoint is node.
+CMD ["dist/main.js"]
