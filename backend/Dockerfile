@@ -1,5 +1,5 @@
 # Build context: repository root (see docker-compose.yml).
-FROM node:25-alpine AS base
+FROM node:24-alpine AS base
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 WORKDIR /app
