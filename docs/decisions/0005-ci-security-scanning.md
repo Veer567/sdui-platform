@@ -20,4 +20,4 @@ SPEC §9 requires dependency and container scanning in CI. In March 2026 most ve
 ## Consequences
 
 - A newly disclosed high-severity vulnerability can fail CI with no code change. Fix it by updating the dependency, or by recording a time-limited exception in a decision record. Never lower the threshold (AGENTS rule 10).
-- The backend image currently includes dev dependencies. Phase 7 (deployment) builds a production-only image.
+- The backend image installs production dependencies only and removes npm, corepack and yarn from the runtime stage, which the app never uses.
