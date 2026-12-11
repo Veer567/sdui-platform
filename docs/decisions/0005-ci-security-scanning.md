@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-11
-- Affects: `.github/`, SPEC §9
+- Affects: `.github/`, SPEC §9. The container part is paused by [0007](0007-defer-docker-checks.md).
 
 ## Context
 
@@ -10,10 +10,10 @@ SPEC §9 requires dependency and container scanning in CI. In March 2026 most ve
 
 ## Decision
 
-- Pin every action in workflows to a full commit SHA, with the tag in a comment. Dependabot (`github-actions` ecosystem) proposes updates.
+- Pin every action in workflows to a full commit SHA, with the tag in a comment. Update them by hand.
 - **Dependencies:** `pnpm audit --audit-level high` for npm packages, plus Grype (`anchore/scan-action`) over the repository, which reads `pnpm-lock.yaml` and `pubspec.lock`. The build fails on high or critical findings.
 - **Container:** CI starts the full Compose stack (`docker compose up --build --wait`), checks `/health`, then scans the built `pulse-backend` image with Grype, failing on high or critical findings. This also checks Phase 0's "Done when" on every push.
-- **Updates:** Dependabot weekly for npm, pub, Docker, Docker Compose and GitHub Actions.
+- **Updates:** Dependabot was set up and then turned off by the project owner on 2026-12-11 (`.github/dependabot.yml` deleted). Dependencies and actions are updated by hand. Its leftover pull requests (TypeScript 7, ESLint 10, `@types/node` 26, `node:25-alpine`) should be closed without merging: TypeScript 7 and ESLint 10 are not yet supported by the tooling (decision 0002), and `@types/node` 26 and `node:25` do not match the project's Node 24.
 - Trivy is not used. If it is adopted later, use only versions listed as safe in advisory GHSA-69fq-xp46-6x23, pinned by SHA.
 - GitHub's `dependency-review-action` is not used: it needs GitHub Advanced Security on private repositories.
 

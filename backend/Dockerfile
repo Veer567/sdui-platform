@@ -19,7 +19,7 @@ RUN pnpm install --frozen-lockfile --prod --filter @pulse/backend...
 # Runtime: distroless Node 24. No shell, no BusyBox, no package managers: only the
 # node binary and its libraries. Runs as the non-root user (65532). App files stay
 # root-owned, so the process cannot modify its own code. See docs/decisions/0005.
-FROM gcr.io/distroless/nodejs24-debian12:nonroot AS runtime
+FROM gcr.io/distroless/nodejs24-debian13:nonroot AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=prod-deps /app/node_modules node_modules
