@@ -1,0 +1,41 @@
+name: Docker
+
+# Paused (docs/decisions/0007): runs only when started by hand from the Actions tab.
+# Switch the trigger back to push before Phase 3, when the backend needs PostgreSQL.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    name: Docker Compose smoke test and image scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start PostgreSQL, MinIO and the backend
+        run: |
+          cp .env.example .env
+          docker compose up --build --detach --wait --wait-timeout 180
+      - name: Backend health endpoint answers
+        run: curl --fail --silent --show-error http://127.0.0.1:3000/health
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Scan backend image
+        id: image-scan
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: pulse-backend:latest
+          fail-build: true
+          severity-cutoff: high
+          output-format: json
+      - name: Annotate image findings
+        if: failure() && steps.image-scan.outcome == 'failure'
+        env:
+          REPORT: ${{ steps.image-scan.outputs.json }}
+        run: .github/scripts/annotate-grype.sh "$REPORT"
+      - name: Stop stack
+        if: always()
+        run: docker compose down --volumes

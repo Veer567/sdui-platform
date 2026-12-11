@@ -1,6 +1,6 @@
 # 0006: Distroless runtime base
 
-- Status: Accepted
+- Status: Superseded by [0007](0007-defer-docker-checks.md). Debian 12 shipped Node 24.14.0 and libc6 with fixable high-severity CVEs, so the runtime returned to Debian 13.
 - Date: 2026-12-11
 - Affects: `backend/Dockerfile`, CI image scan
 

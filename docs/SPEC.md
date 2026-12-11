@@ -121,7 +121,7 @@ Illustrative example:
 - No backend secrets in the SDK or CMS client bundles. Secrets and configuration come from environment variables; commit only `.env.example`.
 - Validate action parameters and URLs. Reject unknown fields.
 - Cross-tenant access MUST be covered by automated tests (B-13).
-- Dependency and container scanning in CI, from Phase 0.
+- Dependency scanning in CI from Phase 0. Container scanning is paused until Phase 3 (decision 0007).
 
 ## 10. Quality targets (provisional)
 
