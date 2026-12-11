@@ -71,12 +71,18 @@ jobs:
         if: failure()
         run: docker compose logs
       - name: Scan backend image
+        id: image-scan
         uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           image: pulse-backend:latest
           fail-build: true
           severity-cutoff: high
-          output-format: table
+          output-format: json
+      - name: Annotate image findings
+        if: failure() && steps.image-scan.outcome == 'failure'
+        env:
+          REPORT: ${{ steps.image-scan.outputs.json }}
+        run: .github/scripts/annotate-grype.sh "$REPORT"
       - name: Stop stack
         if: always()
         run: docker compose down --volumes
@@ -90,9 +96,15 @@ jobs:
       - name: npm advisories (pnpm audit)
         run: pnpm audit --audit-level high
       - name: All lockfiles, npm and pub (Grype)
+        id: deps-scan
         uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           path: .
           fail-build: true
           severity-cutoff: high
-          output-format: table
+          output-format: json
+      - name: Annotate dependency findings
+        if: failure() && steps.deps-scan.outcome == 'failure'
+        env:
+          REPORT: ${{ steps.deps-scan.outputs.json }}
+        run: .github/scripts/annotate-grype.sh "$REPORT"
