@@ -1,0 +1,22 @@
+name: campus_events
+description: "Pulse demo host app: campus events."
+publish_to: none
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  pulse_flutter:
+    path: ../../sdk/pulse_flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

@@ -21,7 +21,7 @@ Instructions for AI coding agents working in this repository. Read [`docs/SPEC.m
 |---|---|---|
 | Contract | `contract/`, `docs/reference/` | Schemas, type registry, fixtures, TypeScript validator, Dart models, component and action reference |
 | SDK | `sdk/` (including `sdk/preview_web/`), `apps/campus_events/` | Renderer, actions, data providers, cache, networking, analytics queue, Flutter Web preview build, demo host app |
-| Backend | `backend/`, `docker/`, `.github/` | API, data model, releases, delivery, media, analytics ingestion, CI, deployment |
+| Backend | `backend/`, `docker/`, `.github/`, root tooling files (decision 0003) | API, data model, releases, delivery, media, analytics ingestion, CI, deployment |
 | CMS | `cms/` | Editors, preview host (iframe side), publishing UI, dashboards |
 | Review | read-only (reports only) | Checks a finished phase against `docs/SPEC.md` and reports gaps |
 | Docs | `docs/` (except `decisions/` and `reference/`), `README.md` | Guides, devlog upkeep, architecture diagram |
