@@ -1,0 +1,9 @@
+packages:
+  - contract
+  - backend
+  - cms
+
+# Dependency install scripts are blocked unless listed here (supply-chain safety).
+allowBuilds:
+  # Ships prebuilt binaries; its build script only compiles a fallback.
+  '@parcel/watcher': false

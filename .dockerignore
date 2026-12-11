@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/.dart_tool
+**/build
+.git
+.github
+.env
+.env.*
+!.env.example
+apps
+sdk
+docs

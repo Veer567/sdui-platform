@@ -1,0 +1,17 @@
+name: pulse_flutter
+description: "Pulse Flutter SDK: renders server-driven screens from the Pulse contract."
+version: 0.0.1
+publish_to: none # Not published until Milestone 1 is complete.
+
+environment:
+  sdk: ^3.12.2
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
