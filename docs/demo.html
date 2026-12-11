@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse: ship screens, not releases</title>
+<style>
+:root{--bg:#dde6ee;--ink:#0f1d38;--mut:#58657c;--line:#bccad8;--pulse:#ff3b5c;--ok:#18a07f;--card:#fff;--soft:#f3f6f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+header{max-width:1180px;margin:auto;padding:26px 24px 8px}
+#ecg{width:100%;height:34px;display:block}
+#ecg path{fill:none;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.base{stroke:var(--line)}.pl{stroke:var(--pulse);stroke-dasharray:50 400;stroke-dashoffset:450;opacity:0}
+#ecg.beat .pl{opacity:1;animation:go 1s ease-out}
+@keyframes go{from{stroke-dashoffset:450}to{stroke-dashoffset:-50}}
+h1{margin:6px 0 4px;font:700 clamp(30px,5vw,48px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-1px}
+header p{margin:0;color:var(--mut);max-width:62ch}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#cap{flex:1;min-width:240px;background:var(--ink);color:#fff;border-radius:8px;padding:9px 14px;font-size:14px;min-height:40px}
+.btn{background:var(--pulse);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.btn.dark{background:var(--ink)}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line);padding:3px 9px;font-weight:500;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--pulse);outline-offset:2px}
+main{max-width:1180px;margin:auto;padding:12px 24px 40px;display:grid;grid-template-columns:minmax(300px,1fr) 248px 248px;gap:22px;align-items:start}
+@media(max-width:980px){main{grid-template-columns:1fr 1fr}#cms{grid-column:1/-1}}
+@media(max-width:560px){main{grid-template-columns:1fr;padding:12px}header{padding:18px 12px 4px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+h2{font-size:14px;margin:0 0 8px;color:var(--mut);font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tab{border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px}.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pal{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pal button{border:1px dashed var(--line);background:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;font:inherit;font-size:13px}
+#tree{list-style:none;margin:0 0 10px;padding:0}
+#tree li{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;margin-bottom:5px;cursor:pointer;font-size:13px}
+#tree li.sel{border-color:var(--pulse);background:#fff1f3}#tree b{min-width:68px}#tree span{flex:1;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#props label{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+#props input{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:13px}
+details{margin-top:10px;font-size:12px}pre{margin:6px 0 0;max-height:150px;overflow:auto;background:var(--soft);padding:8px;border-radius:6px;font-size:11px}
+.cap2{text-align:center;font-size:12px;color:var(--mut);margin:8px 0 0;min-height:18px}
+.phone{width:248px;height:470px;border:9px solid var(--ink);border-radius:32px;background:#fff;display:flex;flex-direction:column;overflow:hidden;position:relative;margin:0 auto;font-size:13px}
+.app{background:var(--ink);color:#fff;padding:10px 12px;display:flex;gap:8px;align-items:center;font-weight:600}
+.app button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer;padding:0 4px}
+.zone{flex:1;overflow:auto;padding:12px;outline:2px dashed var(--pulse);outline-offset:-6px;position:relative}
+.zone.flash{animation:fl .6s}@keyframes fl{from{background:#ffe3e8}to{background:#fff}}
+@media(prefers-reduced-motion:reduce){.zone.flash,#ecg.beat .pl{animation:none}}
+.tag{position:absolute;right:8px;top:2px;font-size:9px;color:var(--pulse);font-weight:700;background:#fff;padding:0 4px}
+.nav{display:flex;justify-content:space-around;padding:8px;border-top:1px solid var(--line);color:var(--mut);font-size:11px}
+.col>*+*{margin-top:10px}
+.banner{background:linear-gradient(135deg,var(--ink),#27407a);color:#fff;border-radius:12px;padding:14px;cursor:pointer}
+.banner h3{margin:0 0 2px;font:700 18px Georgia,serif}.banner p{margin:0;opacity:.8}
+.pbtn{width:100%;background:var(--pulse);color:#fff;border:0;border-radius:10px;padding:11px;font-weight:600;cursor:pointer}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px}.big{font:700 34px Georgia,serif;color:var(--pulse)}
+.list{list-style:none;margin:0;padding:0}.list li{padding:9px 0;border-bottom:1px solid var(--line)}
+.toast{position:absolute;left:12px;right:12px;bottom:54px;background:var(--ink);color:#fff;border-radius:8px;padding:8px 10px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.ctl{display:flex;gap:10px;justify-content:center;margin-bottom:8px;font-size:13px}
+#rels{max-width:1180px;margin:0 auto;padding:0 24px 40px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:flex;gap:8px;align-items:center;font-size:13px}.chip.on{border-color:var(--ok);background:#eaf7f3}.chip i{color:var(--ok);font-style:normal;font-weight:700}
+body.busy #cms,body.busy .ctl,body.busy #rels{pointer-events:none;opacity:.7}
+</style></head>
+<body>
+<header>
+<svg id="ecg" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="M0 20H200L212 6L226 34L238 20H600"/><path class="pl" pathLength="400" d="M0 20H200L212 6L226 34L238 20H600"/></svg>
+<h1>Ship screens, not releases.</h1>
+<p>Pulse lets a team change what a Flutter app shows without a new app version. Edit on the left, publish, and watch the real device follow.</p>
+<div class="row"><button class="btn" id="play">Play the story</button><button class="btn dark" id="reset">Reset</button><div id="cap" role="status" aria-live="polite">Or try it yourself: add a component, then publish.</div></div>
+</header>
+<main>
+<section class="panel" id="cms" aria-label="CMS">
+<h2>CMS · screens</h2>
+<div class="tabs" id="tabs"></div>
+<div class="pal" id="pal"></div>
+<ul id="tree"></ul>
+<div id="props"></div>
+<button class="btn" id="pub" style="margin-top:12px;width:100%">Publish to Production</button>
+<details><summary>Contract JSON (stays in sync with the editor)</summary><pre id="js"></pre></details>
+</section>
+<div><h2 style="text-align:center">Draft preview</h2>
+<div class="phone"><div class="app" id="t1"></div><div class="zone" id="z1"><span class="tag">PULSE</span></div><div class="nav"><span>Home</span><span>Events</span><span>Me</span></div><div class="toast" id="to1"></div></div>
+<p class="cap2">Flutter Web renderer, instant</p></div>
+<div><h2 style="text-align:center">Device · Production</h2>
+<div class="ctl"><label>SDK <select id="sdk"><option>1.3.0</option><option>1.0.0</option></select></label><label><input type="checkbox" id="off"> Offline</label></div>
+<div class="phone"><div class="app"><button id="back" aria-label="Back">‹</button><span id="t2"></span></div><div class="zone" id="z2"><span class="tag">PULSE</span></div><div class="nav"><span>Home</span><span>Events</span><span>Me</span></div><div class="toast" id="to2"></div></div>
+<p class="cap2" id="meta"></p></div>
+</main>
+<div id="rels" aria-label="Releases"></div>
+<script>
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms)),clone=o=>JSON.parse(JSON.stringify(o));
+const V=s=>s.split(".").map(Number),gte=(a,b)=>{a=V(a);b=V(b);for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]>b[i];return true};
+const PROV={todays_events:["Robotics workshop · 4 pm","Open mic · 6 pm","Hack night · 9 pm"]};
+const TPL={
+ text:()=>({type:"text",props:{value:"New text"}}),
+ banner:()=>({type:"banner",props:{title:"Tech Fest 2027",body:"Registrations are open"},action:{type:"navigate",screenId:"fest"}}),
+ button:()=>({type:"button",props:{label:"Register"},action:{type:"host_action",name:"register"}}),
+ countdown:()=>({type:"countdown",minSdk:"1.3.0",props:{label:"Fest starts in",days:12},fallback:{type:"text",props:{value:"Fest starts Jan 15"}}}),
+ list:()=>({type:"list",props:{provider:"todays_events"}}),
+ divider:()=>({type:"divider",props:{}})};
+const seed={home:[{type:"text",props:{value:"What's on at campus"}},{type:"list",props:{provider:"todays_events"}}],
+ fest:[{type:"text",props:{value:"Tech Fest 2027"}},{type:"text",props:{value:"Jan 15 · Main auditorium · Free entry"}},TPL.button()]};
+const NAMES={home:"Home",fest:"Tech Fest"};
+let draft=clone(seed),rels=[{n:1,s:clone(seed)}],active=0,phone=0,online=true,stack=["home"],cur="home",sel=-1,playing=false;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function toast(id,t){const e=$(id);e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1800)}
+// Compatibility: unsupported components are skipped, or replaced by their declared fallback.
+function render(n,sdk,host){
+ if(!gte(sdk,n.minSdk||"1.0.0"))return n.fallback?render(n.fallback,sdk,host):null;
+ const p=n.props||{};let e;
+ if(n.type==="banner"){e=el("div","banner");e.append(el("h3",0,p.title),el("p",0,p.body))}
+ else if(n.type==="text"){e=el("p",0,p.value);e.style.margin=0}
+ else if(n.type==="button")e=el("button","pbtn",p.label);
+ else if(n.type==="countdown"){e=el("div","card");e.append(el("div",0,p.label),el("div","big",p.days+" days"))}
+ else if(n.type==="divider")e=el("hr");
+ else if(n.type==="list"){e=el("ul","list");(PROV[p.provider]||[]).forEach(t=>e.append(el("li",0,t)))}
+ else return null;
+ if(n.action){e.onclick=()=>host(n.action);e.tabIndex=0;e.onkeydown=k=>{if(k.key==="Enter")host(n.action)}}
+ return e;
+}
+function fill(zone,list,sdk,host,flash){
+ const keep=zone.querySelector(".tag");zone.replaceChildren(keep);const c=el("div","col");
+ list.forEach(n=>{const x=render(n,sdk,host);if(x)c.append(x)});zone.append(c);
+ if(flash){zone.classList.remove("flash");void zone.offsetWidth;zone.classList.add("flash")}
+}
+function paint1(){$("t1").textContent=NAMES[cur];fill($("z1"),draft[cur],"1.3.0",a=>toast("to1","Preview: "+a.type+" is not run here"),false)}
+function paint2(flash){
+ const s=rels[phone].s;let name=stack[stack.length-1];if(!s[name])name="home";
+ $("t2").textContent=NAMES[name];$("back").style.visibility=stack.length>1?"visible":"hidden";
+ fill($("z2"),s[name],$("sdk").value,host2,flash);
+ $("meta").textContent="release #"+rels[phone].n+(online?" · live":" · offline, last-known-good");
+}
+function host2(a){
+ if(a.type==="navigate"){if(rels[phone].s[a.screenId]){stack.push(a.screenId);paint2(false)}else toast("to2","Screen not in this release")}
+ else if(a.type==="host_action")toast("to2","Native app: opens registration");
+}
+$("back").onclick=()=>{if(stack.length>1){stack.pop();paint2(false)}};
+function sync(){if(online&&phone!==active){phone=active;paint2(true)}else paint2(false)}
+function beat(){const e=$("ecg");e.classList.remove("beat");void e.getBoundingClientRect();e.classList.add("beat")}
+function cms(){
+ $("tabs").replaceChildren(...Object.keys(NAMES).map(k=>{const b=el("button","tab"+(k===cur?" on":""),NAMES[k]);b.onclick=()=>{cur=k;sel=-1;cms()};return b}));
+ $("pal").replaceChildren(...Object.keys(TPL).map(k=>{const b=el("button",0,"+ "+k);b.onclick=()=>{draft[cur].push(TPL[k]());sel=draft[cur].length-1;cms()};return b}));
+ const t=$("tree");t.replaceChildren();
+ draft[cur].forEach((n,i)=>{const li=el("li",i===sel?"sel":"");li.append(el("b",0,n.type),el("span",0,Object.values(n.props||{}).join(" · ")));
+  [["↑",-1],["↓",1],["✕",0]].forEach(([g,d])=>{const b=el("button","btn ghost",g);b.setAttribute("aria-label",d?"Move":"Remove");
+   b.onclick=ev=>{ev.stopPropagation();const a=draft[cur];if(!d)a.splice(i,1);else if(i+d>=0&&i+d<a.length)[a[i],a[i+d]]=[a[i+d],a[i]];sel=-1;cms()};li.append(b)});
+  li.onclick=()=>{sel=i;cms()};t.append(li)});
+ const pr=$("props");pr.replaceChildren();const n=draft[cur][sel];
+ if(n)Object.entries(n.props||{}).forEach(([k,v])=>{const l=el("label",0,k),i=el("input");i.value=v;i.type=typeof v==="number"?"number":"text";
+  i.oninput=()=>{n.props[k]=typeof v==="number"?+i.value:i.value;paint1();$("js").textContent=json()};l.append(i);pr.append(l)});
+ $("js").textContent=json();paint1();
+}
+const json=()=>JSON.stringify({schemaVersion:1,screenId:cur,root:{type:"column",children:draft[cur]}},null,1);
+function chips(){const r=$("rels");r.replaceChildren();
+ rels.forEach((x,i)=>{const c=el("div","chip"+(i===active?" on":""),"Release #"+x.n);
+  if(i===active)c.append(el("i",0,"● Production"));else{const b=el("button","btn ghost","Make active");b.onclick=()=>{active=i;chips();sync()};c.append(b)}r.append(c)})}
+function publish(){rels.push({n:rels.length+1,s:clone(draft)});active=rels.length-1;beat();chips();sync()}
+$("pub").onclick=publish;
+$("off").onchange=e=>{online=!e.target.checked;sync()};
+$("sdk").onchange=()=>paint2(true);
+$("reset").onclick=()=>location.reload();
+async function say(t,ms){$("cap").textContent=t;await sleep(ms)}
+$("play").onclick=async()=>{
+ if(playing)return;playing=true;document.body.classList.add("busy");$("play").disabled=true;
+ cur="home";sel=-1;draft.home.splice(1,0,TPL.countdown());sel=1;cms();
+ await say("A marketer adds a countdown to the home screen.",2200);
+ await say("The draft preview updates instantly. The real app is untouched.",2600);
+ await say("Publish: release #2 becomes the active Production release.",1200);publish();
+ await say("The app picks it up on its next check. No Play Store update, no waiting.",3000);
+ await say("An older app (SDK 1.0.0) can't draw a countdown, so it shows the fallback the editor declared.",800);
+ $("sdk").value="1.0.0";paint2(true);await sleep(3200);
+ await say("Now the phone loses its connection.",600);$("off").checked=true;online=false;paint2(false);await sleep(1800);
+ await say("A new edit is published while offline. The app keeps its last-known-good screen.",800);
+ draft.home[0].props.value="Fest week is here";cms();await sleep(1200);publish();await sleep(3000);
+ await say("Back online on the latest SDK: the app catches up.",600);
+ $("off").checked=false;online=true;$("sdk").value="1.3.0";sync();await sleep(3000);
+ await say("Something looks wrong in release #3? Point Production at release #1.",1200);active=0;chips();sync();await sleep(3200);
+ await say("Rolled back. No rebuild, no resubmission. That's Pulse.",0);
+ document.body.classList.remove("busy");playing=false;$("play").disabled=false;
+};
+cms();chips();paint2(false);
+</script>
+</body></html>
