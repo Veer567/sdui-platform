@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "screenId": "dismiss-on-button",
+  "root": {
+    "id": "bad-btn",
+    "type": "button",
+    "props": { "label": "Close" },
+    "action": { "type": "dismiss" }
+  }
+}

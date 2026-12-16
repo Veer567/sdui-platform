@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "screenId": "image-all-props",
+  "root": {
+    "id": "poster",
+    "type": "image",
+    "props": {
+      "url": "https://media.pulse.example/posters/fest.jpg",
+      "alt": "Tech Fest 2027 Poster",
+      "width": 320,
+      "height": 180,
+      "fit": "contain",
+      "borderRadius": 16
+    }
+  }
+}

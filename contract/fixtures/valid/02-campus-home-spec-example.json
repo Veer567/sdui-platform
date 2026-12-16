@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "screenId": "home",
+  "root": {
+    "id": "root",
+    "type": "column",
+    "children": [
+      {
+        "id": "fest",
+        "type": "banner",
+        "props": {
+          "title": "Tech Fest 2027",
+          "dismissible": true
+        },
+        "action": {
+          "type": "navigate",
+          "screenId": "tech-fest"
+        }
+      },
+      {
+        "id": "today",
+        "type": "list",
+        "props": {
+          "provider": "todays_events",
+          "emptyText": "No events today"
+        },
+        "itemTemplate": {
+          "id": "event-card",
+          "type": "card",
+          "children": [
+            {
+              "id": "event-title",
+              "type": "text",
+              "props": {
+                "value": "{{item.title}}"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

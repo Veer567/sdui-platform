@@ -1,0 +1,27 @@
+{
+  "colors": {
+    "color.primary": "#8AB4F8",
+    "color.onPrimary": "#202124",
+    "color.surface": "#292A2D",
+    "color.background": "#202124",
+    "color.textPrimary": "#E8EAED",
+    "color.textSecondary": "#9AA0A6",
+    "color.border": "#5F6368",
+    "color.error": "#F28B82",
+    "color.info": "#1E3A5F"
+  },
+  "typography": {
+    "text.heading": { "fontSize": 24, "fontWeight": "700", "lineHeight": 32 },
+    "text.title": { "fontSize": 18, "fontWeight": "600", "lineHeight": 24 },
+    "text.body": { "fontSize": 15, "fontWeight": "400", "lineHeight": 22 },
+    "text.caption": { "fontSize": 12, "fontWeight": "400", "lineHeight": 16 }
+  },
+  "spacing": {
+    "space.none": 0,
+    "space.xs": 4,
+    "space.sm": 8,
+    "space.md": 16,
+    "space.lg": 24,
+    "space.xl": 32
+  }
+}

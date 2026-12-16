@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "screenId": "dup-id-fallback",
+  "root": {
+    "id": "primary-btn",
+    "type": "button",
+    "props": { "label": "Go" },
+    "fallback": {
+      "id": "primary-btn",
+      "type": "text",
+      "props": { "value": "Duplicate ID in fallback" }
+    }
+  }
+}

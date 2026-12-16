@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "screenId": "empty-locale-map",
+  "root": {
+    "id": "bad-text",
+    "type": "text",
+    "props": { "value": {} }
+  }
+}

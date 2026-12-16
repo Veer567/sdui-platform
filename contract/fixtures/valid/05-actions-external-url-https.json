@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "screenId": "actions-external-url",
+  "root": {
+    "id": "col",
+    "type": "column",
+    "children": [
+      {
+        "id": "https-btn",
+        "type": "button",
+        "props": { "label": "Open Docs" },
+        "action": { "type": "external_url", "url": "https://example.com/docs?ref=pulse" }
+      },
+      {
+        "id": "http-btn",
+        "type": "button",
+        "props": { "label": "Local Preview", "variant": "outline" },
+        "action": { "type": "external_url", "url": "http://localhost:3000/about" }
+      }
+    ]
+  }
+}

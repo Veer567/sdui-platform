@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "screenId": "localized-text-map",
+  "root": {
+    "id": "loc-col",
+    "type": "column",
+    "children": [
+      {
+        "id": "loc-banner",
+        "type": "banner",
+        "props": {
+          "title": { "en": "Welcome", "fr": "Bienvenue", "en-US": "Welcome!" },
+          "message": { "en": "Explore events", "fr": "Explorer les événements" }
+        }
+      },
+      {
+        "id": "loc-text",
+        "type": "text",
+        "props": {
+          "value": { "en": "Campus Hub", "es": "Centro del Campus" },
+          "style": "text.heading"
+        }
+      },
+      {
+        "id": "loc-btn",
+        "type": "button",
+        "props": {
+          "label": { "en": "Continue", "de": "Weiter" }
+        }
+      }
+    ]
+  }
+}

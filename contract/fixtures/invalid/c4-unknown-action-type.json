@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "screenId": "unknown-action",
+  "root": {
+    "id": "share-btn",
+    "type": "button",
+    "props": { "label": "Share" },
+    "action": { "type": "share", "text": "Check this out" }
+  }
+}

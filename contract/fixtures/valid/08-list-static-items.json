@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "screenId": "list-static-items",
+  "root": {
+    "id": "static-list",
+    "type": "list",
+    "props": {
+      "items": [
+        { "title": "Opening Keynote", "room": "Hall A", "seats": 250, "featured": true },
+        { "title": "Flutter Workshop", "room": "Lab 3", "seats": 40, "featured": false }
+      ],
+      "emptyText": "No sessions available",
+      "spacing": "space.sm"
+    },
+    "itemTemplate": {
+      "id": "session-card",
+      "type": "card",
+      "children": [
+        {
+          "id": "session-title",
+          "type": "text",
+          "props": { "value": "{{item.title}}", "style": "text.title" }
+        },
+        {
+          "id": "session-room",
+          "type": "text",
+          "props": { "value": "Room: {{item.room}}", "style": "text.caption" }
+        }
+      ]
+    }
+  }
+}

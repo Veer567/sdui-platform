@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "screenId": "dup-id-children",
+  "root": {
+    "id": "root",
+    "type": "column",
+    "children": [
+      { "id": "same-id", "type": "text", "props": { "value": "First" } },
+      { "id": "same-id", "type": "text", "props": { "value": "Second" } }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "screenId": "list-nested-items",
+  "root": {
+    "id": "bad-list",
+    "type": "list",
+    "props": {
+      "items": [{ "title": "Event", "meta": { "nested": true } }]
+    },
+    "itemTemplate": {
+      "id": "tpl-item",
+      "type": "text",
+      "props": { "value": "{{item.title}}" }
+    }
+  }
+}

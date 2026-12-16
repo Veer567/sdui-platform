@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "screenId": "too-deep-13",
+  "root": {
+    "id": "d1",
+    "type": "column",
+    "children": [
+      {
+        "id": "d2",
+        "type": "column",
+        "children": [
+          {
+            "id": "d3",
+            "type": "column",
+            "children": [
+              {
+                "id": "d4",
+                "type": "column",
+                "children": [
+                  {
+                    "id": "d5",
+                    "type": "column",
+                    "children": [
+                      {
+                        "id": "d6",
+                        "type": "column",
+                        "children": [
+                          {
+                            "id": "d7",
+                            "type": "column",
+                            "children": [
+                              {
+                                "id": "d8",
+                                "type": "column",
+                                "children": [
+                                  {
+                                    "id": "d9",
+                                    "type": "column",
+                                    "children": [
+                                      {
+                                        "id": "d10",
+                                        "type": "column",
+                                        "children": [
+                                          {
+                                            "id": "d11",
+                                            "type": "column",
+                                            "children": [
+                                              {
+                                                "id": "d12",
+                                                "type": "column",
+                                                "children": [
+                                                  {
+                                                    "id": "d13",
+                                                    "type": "text",
+                                                    "props": { "value": "Depth 13!" }
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

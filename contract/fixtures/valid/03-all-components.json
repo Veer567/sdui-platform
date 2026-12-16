@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "screenId": "all-components",
+  "root": {
+    "id": "main-col",
+    "type": "column",
+    "props": { "spacing": "space.md", "padding": "space.md", "align": "stretch" },
+    "children": [
+      {
+        "id": "top-banner",
+        "type": "banner",
+        "props": {
+          "title": "Welcome to Campus Events",
+          "message": "Spring semester schedule is live.",
+          "variant": "info",
+          "dismissible": true
+        }
+      },
+      {
+        "id": "hero-img",
+        "type": "image",
+        "props": {
+          "url": "https://cdn.example.edu/campus/hero.webp",
+          "alt": "University main quad",
+          "height": 180,
+          "fit": "cover",
+          "borderRadius": 12
+        }
+      },
+      {
+        "id": "sep-1",
+        "type": "divider",
+        "props": { "color": "color.border", "thickness": 1, "spacing": "space.sm" }
+      },
+      {
+        "id": "summary-card",
+        "type": "card",
+        "props": {
+          "padding": "space.md",
+          "backgroundColor": "color.surface",
+          "borderRadius": 8,
+          "elevation": 2
+        },
+        "children": [
+          {
+            "id": "card-row",
+            "type": "row",
+            "props": { "spacing": "space.sm", "mainAlign": "spaceBetween", "align": "center" },
+            "children": [
+              {
+                "id": "card-title",
+                "type": "text",
+                "props": {
+                  "value": "Featured Event",
+                  "style": "text.title",
+                  "color": "color.textPrimary"
+                }
+              },
+              {
+                "id": "rsvp-btn",
+                "type": "button",
+                "props": { "label": "Register", "variant": "primary" },
+                "action": {
+                  "type": "host_action",
+                  "name": "register",
+                  "params": { "eventId": "evt-1" }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "badge-box",
+        "type": "container",
+        "props": { "padding": "space.sm", "backgroundColor": "color.info", "borderRadius": 4 },
+        "children": [
+          {
+            "id": "badge-text",
+            "type": "text",
+            "props": { "value": "Open to all students", "style": "text.caption" }
+          }
+        ]
+      },
+      {
+        "id": "events-list",
+        "type": "list",
+        "props": {
+          "provider": "upcoming_events",
+          "emptyText": "No upcoming events",
+          "spacing": "space.sm"
+        },
+        "itemTemplate": {
+          "id": "item-row",
+          "type": "row",
+          "children": [{ "id": "item-name", "type": "text", "props": { "value": "{{item.name}}" } }]
+        }
+      }
+    ]
+  }
+}

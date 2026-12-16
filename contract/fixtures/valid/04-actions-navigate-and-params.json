@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "screenId": "actions-navigate",
+  "root": {
+    "id": "nav-btn",
+    "type": "button",
+    "props": { "label": "View Event", "variant": "primary", "fullWidth": true },
+    "action": {
+      "type": "navigate",
+      "screenId": "event-detail",
+      "params": { "id": "ev-42", "fromHome": true, "tab": 1 }
+    }
+  }
+}
