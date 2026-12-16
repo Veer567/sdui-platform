@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pulse.sdui/schemas/components/list.schema.json",
+  "title": "ListComponent",
+  "description": "Renders static items or host data provider items through itemTemplate (C-2, C-3, C-5).",
+  "type": "object",
+  "required": ["id", "type", "props", "itemTemplate"],
+  "not": {
+    "anyOf": [
+      { "required": ["children"] },
+      {
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "type": "object",
+            "required": ["type"],
+            "properties": { "type": { "const": "dismiss" } }
+          }
+        }
+      }
+    ]
+  },
+  "properties": {
+    "type": { "const": "list" },
+    "props": {
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": ["provider"],
+          "not": { "required": ["items"] }
+        },
+        {
+          "required": ["items"],
+          "not": { "required": ["provider"] }
+        }
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_.-]+$"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "number", "boolean", "null"]
+            }
+          }
+        },
+        "emptyText": { "$ref": "https://pulse.sdui/schemas/localized-text.schema.json" },
+        "spacing": { "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/spaceToken" }
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pulse.sdui/schemas/components/container.schema.json",
+  "title": "ContainerComponent",
+  "description": "Box container with spacing, background, and border options (C-2, C-3, C-6).",
+  "type": "object",
+  "required": ["id", "type"],
+  "not": {
+    "anyOf": [
+      { "required": ["itemTemplate"] },
+      {
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "type": "object",
+            "required": ["type"],
+            "properties": { "type": { "const": "dismiss" } }
+          }
+        }
+      }
+    ]
+  },
+  "properties": {
+    "type": { "const": "container" },
+    "props": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "padding": {
+          "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/spaceToken"
+        },
+        "margin": { "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/spaceToken" },
+        "backgroundColor": {
+          "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/colorToken"
+        },
+        "borderColor": {
+          "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/colorToken"
+        },
+        "borderRadius": { "type": "number", "minimum": 0 },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  }
+}

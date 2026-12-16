@@ -285,6 +285,10 @@ importers:
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4))
 
   contract:
+    dependencies:
+      ajv:
+        specifier: ^8.20.0
+        version: 8.20.0
     devDependencies:
       '@types/node':
         specifier: ^24.0.0

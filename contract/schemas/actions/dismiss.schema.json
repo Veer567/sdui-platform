@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pulse.sdui/schemas/actions/dismiss.schema.json",
+  "title": "DismissAction",
+  "description": "Dismisses a banner component; invalid on any other component (C-4).",
+  "type": "object",
+  "required": ["type"],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "dismiss"
+    }
+  }
+}

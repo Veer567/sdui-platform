@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pulse.sdui/schemas/components/button.schema.json",
+  "title": "ButtonComponent",
+  "description": "Interactive button component (C-3, C-4, SDK-9).",
+  "type": "object",
+  "required": ["id", "type", "props"],
+  "not": {
+    "anyOf": [
+      { "required": ["children"] },
+      { "required": ["itemTemplate"] },
+      {
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "type": "object",
+            "required": ["type"],
+            "properties": { "type": { "const": "dismiss" } }
+          }
+        }
+      }
+    ]
+  },
+  "properties": {
+    "type": { "const": "button" },
+    "props": {
+      "type": "object",
+      "required": ["label"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "https://pulse.sdui/schemas/localized-text.schema.json" },
+        "variant": { "type": "string", "enum": ["primary", "secondary", "outline", "text"] },
+        "disabled": { "type": "boolean" },
+        "fullWidth": { "type": "boolean" }
+      }
+    }
+  }
+}
