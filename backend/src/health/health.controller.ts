@@ -1,17 +1,24 @@
 import { Controller, Get } from '@nestjs/common';
+import { DatabaseService } from '../db/database.service.js';
 
 export interface HealthStatus {
-  status: 'ok';
+  status: 'ok' | 'degraded';
+  database: 'up' | 'down';
 }
 
 /**
- * Liveness check used by Docker Compose and, later, the hosting provider.
- * A readiness check that includes PostgreSQL arrives with the database module in Phase 3.
+ * Liveness & readiness check for Docker Compose and hosting providers.
  */
 @Controller('health')
 export class HealthController {
+  constructor(private readonly db: DatabaseService) {}
+
   @Get()
-  check(): HealthStatus {
-    return { status: 'ok' };
+  async check(): Promise<HealthStatus> {
+    const dbUp = await this.db.ping();
+    return {
+      status: dbUp ? 'ok' : 'degraded',
+      database: dbUp ? 'up' : 'down',
+    };
   }
 }
