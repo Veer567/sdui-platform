@@ -49,3 +49,11 @@
 - Documented the `426 Upgrade Required` (`UPDATE_REQUIRED`) response in [0010](decisions/0010-update-required-response.md).
 - Verified against real PostgreSQL (Supabase): unit tests and end-to-end integration tests covering composition, carry-over, promotion, rollback, compatibility, ETags, key rotation, roles, and cross-tenant isolation (`B-13`).
 - Next: Review of `phase/3-backend-core`, then Phase 4 (SDK networking, cache, compatibility).
+
+## 2026-12-16: Phase 4, SDK networking, cache, compatibility
+
+- Added `PulseHttpClient` sending `X-Pulse-Key`, `X-Pulse-SDK-Version` (`SDK-12`), and `If-None-Match` ETags (`SDK-3`), handling `304 Not Modified` and `426 Upgrade Required` (`UPDATE_REQUIRED`).
+- Implemented `PulseCache` with `SqlitePulseCache` (`sqflite` for mobile, `SDK-7`) and `MemoryPulseCache` (for Flutter Web and tests), persisting manifests, screens (10 MB LRU eviction, [0011](decisions/0011-sdk-cache-and-sync.md)), and dismissed banner IDs (`SDK-10`).
+- Implemented `PulseSyncManager` with launch, foreground (`WidgetsBindingObserver`), and periodic (5-minute) update checks (`SDK-3`), `releaseId`-based rollback following (`SDK-5`), prefetching (`SDK-3`), and pre-cache contract validation keeping last-known-good on invalid/failed/`426` responses (`SDK-4`, `SDK-8`).
+- Fixed the async `Future` `_requestId` race guard in `list_widget.dart` and added `sync_and_cache_test.dart` plus `apps/campus_events/integration_test/offline_render_test.dart`.
+- Next: Review of `phase/4-sdk-networking`, then Phase 5 (CMS).
