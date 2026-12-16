@@ -40,3 +40,12 @@
 - Wired `apps/campus_events` to render `assets/home.json` with a dismissible `Tech Fest 2027` banner and a `todays_events` data provider.
 - Added unit tests, full fixture render tests (all 16 valid and 22 invalid fixtures), and 20 golden tests (all 10 components in `light` and `dark` token sets). Adjusted `sdk` constraints in `sdk/pulse_flutter/pubspec.yaml` and `apps/campus_events/pubspec.yaml` to `^3.7.0` for local Flutter 3.29.3 compatibility.
 - Next: Review of `phase/2-sdk-renderer`, then Phase 3 (Backend core).
+
+## 2026-12-16: Phase 3, Backend core
+
+- Implemented PostgreSQL migrations (`001_initial_m1`) for all Milestone 1 tables (`organizations`, `projects`, `project_members`, `applications`, `environments`, `sdk_keys`, `screens`, `screen_drafts`, `screen_versions`, `token_sets`, `releases`, `release_screens`, `environment_pointers`, `publish_history`, `media_assets`, `analytics_events`, plus Better Auth tables) with `organization_id` and `project_id` on every tenant-scoped table (`§6`), plus idempotent startup seeding.
+- Integrated Better Auth (`/api/auth/*`) with project membership and role guards (`B-1`, `B-6`: Editors limited to Development releases and viewing history; Production create/promote/rollback is Admin only).
+- Built all 9 Phase 3 modules: `applications`, `environments`, `sdk-keys` (with overlap rotation and revocation, `B-11`), `screens`, `drafts` (using `@pulse/contract` validation and `C-13` slug matching), `tokens`, `releases` (immutable versions, carry-over composition, promotion, and rollback, `B-3` to `B-5`), `publish-history` (`B-7`), and `sdk-delivery` (ETags, `304 Not Modified`, per-key rate limiting, and `B-9` compatibility filtering).
+- Documented the `426 Upgrade Required` (`UPDATE_REQUIRED`) response in [0010](decisions/0010-update-required-response.md).
+- Verified against real PostgreSQL (Supabase): unit tests and end-to-end integration tests covering composition, carry-over, promotion, rollback, compatibility, ETags, key rotation, roles, and cross-tenant isolation (`B-13`).
+- Next: Review of `phase/3-backend-core`, then Phase 4 (SDK networking, cache, compatibility).
