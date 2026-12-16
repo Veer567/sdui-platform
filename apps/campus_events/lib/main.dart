@@ -2,12 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pulse_flutter/pulse_flutter.dart';
 
+const _pulseBaseUrl = String.fromEnvironment('PULSE_BASE_URL');
+
 void initCampusPulse({PulseNavigationCallback? onNavigate}) {
   Pulse.init(
     PulseConfig(
-      sdkKey: 'campus-events-local-dev',
+      sdkKey: 'pk_dev_campus_events',
+      baseUrl: _pulseBaseUrl.isEmpty ? null : _pulseBaseUrl,
+      prefetchScreenIds: const ['home'],
+      updateInterval: const Duration(seconds: 10),
       screenLoader:
-          (screenId) => rootBundle.loadString('assets/$screenId.json'),
+          _pulseBaseUrl.isEmpty
+              ? (screenId) => rootBundle.loadString('assets/$screenId.json')
+              : null,
       onNavigate: onNavigate,
       dataProviders: {
         'todays_events':
