@@ -32,3 +32,11 @@
 - Verified cross-language conformance: TypeScript and Dart validators agree on all 38 fixtures.
 - Documented the component, action, and token reference in [`docs/reference/components-and-actions.md`](reference/components-and-actions.md) and recorded allowed remote image hosts in [0008](decisions/0008-allowed-remote-image-hosts.md).
 - Next: Review of `phase/1-contract`, then Phase 2 (SDK renderer).
+
+## 2026-12-16: Phase 2, SDK renderer
+
+- Implemented the `pulse_flutter` public API (`Pulse.init`, `PulseConfig`, `PulseScreen`, `PulseTheme`, `PulseActionDispatcher`, `ComponentRegistry`, `BannerDismissStore`) depending on `pulse_contract` (`../../contract/dart`) for full schema and compatibility validation before rendering (`SDK-1`, `SDK-2`, `SDK-4`, `SDK-6`, `C-10`, `C-11`, `C-12`).
+- Implemented all 10 M1 components (`text`, `image`, `button`, `card`, `column`, `row`, `container`, `list`, `divider`, `banner`) with `PulseTheme` token resolution (`C-6`), C-8 localized-text resolution, plain `{{item.field}}` bindings (`C-5`), per-banner dismissal (`SDK-10`), and accessibility semantics + `48x48` touch targets (`SDK-9`).
+- Wired `apps/campus_events` to render `assets/home.json` with a dismissible `Tech Fest 2027` banner and a `todays_events` data provider.
+- Added unit tests, full fixture render tests (all 16 valid and 22 invalid fixtures), and 20 golden tests (all 10 components in `light` and `dark` token sets). Adjusted `sdk` constraints in `sdk/pulse_flutter/pubspec.yaml` and `apps/campus_events/pubspec.yaml` to `^3.7.0` for local Flutter 3.29.3 compatibility.
+- Next: Review of `phase/2-sdk-renderer`, then Phase 3 (Backend core).
