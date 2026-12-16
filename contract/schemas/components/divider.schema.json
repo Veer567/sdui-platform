@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pulse.sdui/schemas/components/divider.schema.json",
+  "title": "DividerComponent",
+  "description": "Horizontal visual separator (C-3, C-6).",
+  "type": "object",
+  "required": ["id", "type"],
+  "not": {
+    "anyOf": [
+      { "required": ["children"] },
+      { "required": ["itemTemplate"] },
+      {
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "type": "object",
+            "required": ["type"],
+            "properties": { "type": { "const": "dismiss" } }
+          }
+        }
+      }
+    ]
+  },
+  "properties": {
+    "type": { "const": "divider" },
+    "props": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "color": { "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/colorToken" },
+        "thickness": { "type": "number", "exclusiveMinimum": 0, "maximum": 16 },
+        "spacing": { "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/spaceToken" }
+      }
+    }
+  }
+}

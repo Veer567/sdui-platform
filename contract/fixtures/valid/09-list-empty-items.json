@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "screenId": "list-empty-items",
+  "root": {
+    "id": "empty-list",
+    "type": "list",
+    "props": {
+      "items": [],
+      "emptyText": "Nothing scheduled right now."
+    },
+    "itemTemplate": {
+      "id": "tpl-text",
+      "type": "text",
+      "props": { "value": "{{item.title}}" }
+    }
+  }
+}

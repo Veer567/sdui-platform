@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pulse.sdui/schemas/defs.schema.json",
+  "title": "CommonDefinitions",
+  "definitions": {
+    "screenId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "componentId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "colorToken": {
+      "type": "string",
+      "pattern": "^color\\.[a-z][a-zA-Z0-9_.-]*$"
+    },
+    "textToken": {
+      "type": "string",
+      "pattern": "^text\\.[a-z][a-zA-Z0-9_.-]*$"
+    },
+    "spaceToken": {
+      "type": "string",
+      "pattern": "^space\\.[a-z][a-zA-Z0-9_.-]*$"
+    },
+    "flatParams": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["string", "number", "boolean"]
+      }
+    },
+    "httpUrl": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^https?://[^\\s/$.?#].[^\\s]*$"
+    }
+  }
+}

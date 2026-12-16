@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "screenId": "extra-top-level",
+  "title": "Not allowed at top level",
+  "root": { "id": "t1", "type": "text", "props": { "value": "Hello" } }
+}

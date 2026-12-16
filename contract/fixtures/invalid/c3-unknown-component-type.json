@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "screenId": "unknown-component",
+  "root": {
+    "id": "future-countdown",
+    "type": "countdown",
+    "minSdk": "2.0.0",
+    "props": { "targetDate": "2027-03-01" },
+    "fallback": {
+      "id": "countdown-fallback",
+      "type": "text",
+      "props": { "value": "Starts March 1, 2027" }
+    }
+  }
+}

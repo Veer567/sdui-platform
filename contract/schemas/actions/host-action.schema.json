@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pulse.sdui/schemas/actions/host-action.schema.json",
+  "title": "HostAction",
+  "description": "Invokes a named action registered on the host app (C-4).",
+  "type": "object",
+  "required": ["type", "name"],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "host_action"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9_.-]+$"
+    },
+    "params": {
+      "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/flatParams"
+    }
+  }
+}

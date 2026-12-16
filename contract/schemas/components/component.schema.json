@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pulse.sdui/schemas/components/component.schema.json",
+  "title": "Component",
+  "description": "Recursive Milestone 1 component schema (C-2, C-3).",
+  "type": "object",
+  "required": ["id", "type"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/componentId"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "text",
+        "image",
+        "button",
+        "card",
+        "column",
+        "row",
+        "container",
+        "list",
+        "divider",
+        "banner"
+      ]
+    },
+    "props": {
+      "type": "object"
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "$ref": "#"
+      }
+    },
+    "action": {
+      "$ref": "https://pulse.sdui/schemas/actions/action.schema.json"
+    },
+    "minSdk": {
+      "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/semver"
+    },
+    "fallback": {
+      "$ref": "#"
+    },
+    "itemTemplate": {
+      "$ref": "#"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "text" } }, "required": ["type"] },
+      "then": { "$ref": "https://pulse.sdui/schemas/components/text.schema.json" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "image" } }, "required": ["type"] },
+      "then": { "$ref": "https://pulse.sdui/schemas/components/image.schema.json" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "button" } }, "required": ["type"] },
+      "then": { "$ref": "https://pulse.sdui/schemas/components/button.schema.json" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "card" } }, "required": ["type"] },
+      "then": { "$ref": "https://pulse.sdui/schemas/components/card.schema.json" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "column" } }, "required": ["type"] },
+      "then": { "$ref": "https://pulse.sdui/schemas/components/column.schema.json" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "row" } }, "required": ["type"] },
+      "then": { "$ref": "https://pulse.sdui/schemas/components/row.schema.json" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "container" } }, "required": ["type"] },
+      "then": { "$ref": "https://pulse.sdui/schemas/components/container.schema.json" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "list" } }, "required": ["type"] },
+      "then": { "$ref": "https://pulse.sdui/schemas/components/list.schema.json" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "divider" } }, "required": ["type"] },
+      "then": { "$ref": "https://pulse.sdui/schemas/components/divider.schema.json" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "banner" } }, "required": ["type"] },
+      "then": { "$ref": "https://pulse.sdui/schemas/components/banner.schema.json" }
+    }
+  ]
+}

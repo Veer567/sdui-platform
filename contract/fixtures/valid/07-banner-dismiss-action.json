@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "screenId": "banner-dismiss",
+  "root": {
+    "id": "notice-banner",
+    "type": "banner",
+    "props": {
+      "title": "Maintenance Tonight",
+      "message": "Services restart at 02:00 UTC.",
+      "variant": "warning",
+      "dismissible": true
+    },
+    "action": {
+      "type": "dismiss"
+    }
+  }
+}

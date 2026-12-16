@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "screenId": "disallowed-expression",
+  "root": {
+    "id": "expr-text",
+    "type": "text",
+    "props": { "value": "Total: {{1 + 1}}" }
+  }
+}

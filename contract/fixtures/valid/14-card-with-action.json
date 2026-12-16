@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "screenId": "card-with-action",
+  "root": {
+    "id": "event-card-nav",
+    "type": "card",
+    "props": { "padding": "space.md", "backgroundColor": "color.surface", "elevation": 1 },
+    "action": { "type": "navigate", "screenId": "about" },
+    "children": [
+      {
+        "id": "card-heading",
+        "type": "text",
+        "props": {
+          "value": "About Campus Events",
+          "style": "text.title",
+          "align": "left",
+          "maxLines": 2
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "screenId": "children-on-leaf",
+  "root": {
+    "id": "leaf-text",
+    "type": "text",
+    "props": { "value": "Leaf cannot have children" },
+    "children": [{ "id": "child-1", "type": "text", "props": { "value": "Illegal child" } }]
+  }
+}

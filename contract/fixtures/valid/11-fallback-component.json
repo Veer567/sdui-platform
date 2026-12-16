@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "screenId": "fallback-component",
+  "root": {
+    "id": "future-btn",
+    "type": "button",
+    "minSdk": "1.2.0",
+    "props": { "label": "New Feature" },
+    "action": { "type": "host_action", "name": "new_feature" },
+    "fallback": {
+      "id": "legacy-text",
+      "type": "text",
+      "props": { "value": "Update app to use this feature." }
+    }
+  }
+}

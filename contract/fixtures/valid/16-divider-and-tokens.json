@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "screenId": "divider-and-tokens",
+  "root": {
+    "id": "div-col",
+    "type": "column",
+    "children": [
+      {
+        "id": "t-top",
+        "type": "text",
+        "props": { "value": "Section 1", "color": "color.primary" }
+      },
+      {
+        "id": "div-1",
+        "type": "divider",
+        "props": { "color": "color.border", "thickness": 2, "spacing": "space.md" }
+      },
+      {
+        "id": "t-bot",
+        "type": "text",
+        "props": { "value": "Section 2", "color": "color.textSecondary" }
+      }
+    ]
+  }
+}

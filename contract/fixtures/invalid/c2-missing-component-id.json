@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "screenId": "missing-id",
+  "root": { "type": "text", "props": { "value": "No component ID" } }
+}

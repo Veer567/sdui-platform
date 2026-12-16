@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pulse.sdui/schemas/components/card.schema.json",
+  "title": "CardComponent",
+  "description": "Surface container with optional children and action (C-2, C-3, C-6).",
+  "type": "object",
+  "required": ["id", "type"],
+  "not": {
+    "anyOf": [
+      { "required": ["itemTemplate"] },
+      {
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "type": "object",
+            "required": ["type"],
+            "properties": { "type": { "const": "dismiss" } }
+          }
+        }
+      }
+    ]
+  },
+  "properties": {
+    "type": { "const": "card" },
+    "props": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "padding": {
+          "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/spaceToken"
+        },
+        "backgroundColor": {
+          "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/colorToken"
+        },
+        "borderRadius": { "type": "number", "minimum": 0 },
+        "elevation": { "type": "number", "minimum": 0, "maximum": 24 }
+      }
+    }
+  }
+}

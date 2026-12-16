@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pulse.sdui/schemas/actions/action.schema.json",
+  "title": "Action",
+  "description": "Union of all Milestone 1 action types (C-4).",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["navigate", "external_url", "host_action", "dismiss"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "type": { "const": "navigate" } },
+        "required": ["type"]
+      },
+      "then": { "$ref": "https://pulse.sdui/schemas/actions/navigate.schema.json" }
+    },
+    {
+      "if": {
+        "properties": { "type": { "const": "external_url" } },
+        "required": ["type"]
+      },
+      "then": { "$ref": "https://pulse.sdui/schemas/actions/external-url.schema.json" }
+    },
+    {
+      "if": {
+        "properties": { "type": { "const": "host_action" } },
+        "required": ["type"]
+      },
+      "then": { "$ref": "https://pulse.sdui/schemas/actions/host-action.schema.json" }
+    },
+    {
+      "if": {
+        "properties": { "type": { "const": "dismiss" } },
+        "required": ["type"]
+      },
+      "then": { "$ref": "https://pulse.sdui/schemas/actions/dismiss.schema.json" }
+    }
+  ]
+}

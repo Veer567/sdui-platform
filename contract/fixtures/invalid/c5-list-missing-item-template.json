@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "screenId": "list-no-template",
+  "root": {
+    "id": "bad-list",
+    "type": "list",
+    "props": { "provider": "todays_events" }
+  }
+}

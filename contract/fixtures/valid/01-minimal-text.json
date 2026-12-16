@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "screenId": "minimal-text",
+  "root": {
+    "id": "root-text",
+    "type": "text",
+    "props": {
+      "value": "Hello, Pulse!"
+    }
+  }
+}

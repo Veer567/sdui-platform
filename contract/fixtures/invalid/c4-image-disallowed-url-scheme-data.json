@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "screenId": "bad-image-scheme",
+  "root": {
+    "id": "data-img",
+    "type": "image",
+    "props": { "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==" }
+  }
+}

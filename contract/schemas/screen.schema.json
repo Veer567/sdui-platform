@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pulse.sdui/schemas/screen.schema.json",
+  "title": "Screen",
+  "description": "Milestone 1 Pulse screen envelope (C-1, C-13).",
+  "type": "object",
+  "required": ["schemaVersion", "screenId", "root"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "screenId": {
+      "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/screenId"
+    },
+    "root": {
+      "$ref": "https://pulse.sdui/schemas/components/component.schema.json"
+    }
+  }
+}

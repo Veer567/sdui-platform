@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pulse.sdui/schemas/components/row.schema.json",
+  "title": "RowComponent",
+  "description": "Horizontal layout container (C-2, C-3, C-6).",
+  "type": "object",
+  "required": ["id", "type"],
+  "not": {
+    "anyOf": [
+      { "required": ["itemTemplate"] },
+      {
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "type": "object",
+            "required": ["type"],
+            "properties": { "type": { "const": "dismiss" } }
+          }
+        }
+      }
+    ]
+  },
+  "properties": {
+    "type": { "const": "row" },
+    "props": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spacing": {
+          "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/spaceToken"
+        },
+        "padding": {
+          "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/spaceToken"
+        },
+        "align": { "type": "string", "enum": ["start", "center", "end", "stretch"] },
+        "mainAlign": {
+          "type": "string",
+          "enum": ["start", "center", "end", "spaceBetween", "spaceAround", "spaceEvenly"]
+        }
+      }
+    }
+  }
+}

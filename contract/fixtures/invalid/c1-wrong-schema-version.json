@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 2,
+  "screenId": "wrong-version",
+  "root": { "id": "t1", "type": "text", "props": { "value": "Wrong schemaVersion" } }
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "screenId": "nested-containers",
+  "root": {
+    "id": "outer-col",
+    "type": "column",
+    "props": { "spacing": "space.md", "mainAlign": "start" },
+    "children": [
+      {
+        "id": "header-row",
+        "type": "row",
+        "props": { "spacing": "space.sm", "mainAlign": "spaceBetween" },
+        "children": [
+          {
+            "id": "inner-box",
+            "type": "container",
+            "props": {
+              "padding": "space.sm",
+              "margin": "space.xs",
+              "borderColor": "color.border",
+              "borderRadius": 8
+            },
+            "children": [
+              {
+                "id": "box-label",
+                "type": "text",
+                "props": { "value": "Live" }
+              }
+            ]
+          },
+          {
+            "id": "refresh-btn",
+            "type": "button",
+            "props": { "label": "Refresh", "variant": "text" }
+          }
+        ]
+      }
+    ]
+  }
+}

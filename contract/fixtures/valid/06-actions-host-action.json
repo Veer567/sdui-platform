@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "screenId": "actions-host",
+  "root": {
+    "id": "host-btn",
+    "type": "button",
+    "props": { "label": "Register Now", "variant": "secondary", "disabled": false },
+    "action": {
+      "type": "host_action",
+      "name": "register_event",
+      "params": { "eventId": "tech-fest-2027", "seats": 2 }
+    }
+  }
+}

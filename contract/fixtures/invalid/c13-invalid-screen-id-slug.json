@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "screenId": "Home_Screen",
+  "root": {
+    "id": "t1",
+    "type": "text",
+    "props": { "value": "Invalid slug" }
+  }
+}

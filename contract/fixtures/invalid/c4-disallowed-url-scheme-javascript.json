@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "screenId": "bad-url-scheme",
+  "root": {
+    "id": "xss-btn",
+    "type": "button",
+    "props": { "label": "Click" },
+    "action": { "type": "external_url", "url": "javascript:alert(1)" }
+  }
+}

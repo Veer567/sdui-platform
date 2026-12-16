@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "screenId": "list-both-sources",
+  "root": {
+    "id": "bad-list",
+    "type": "list",
+    "props": {
+      "provider": "todays_events",
+      "items": [{ "title": "Static Event" }]
+    },
+    "itemTemplate": {
+      "id": "tpl-item",
+      "type": "text",
+      "props": { "value": "{{item.title}}" }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pulse.sdui/schemas/actions/external-url.schema.json",
+  "title": "ExternalUrlAction",
+  "description": "Opens an external http or https URL (C-4).",
+  "type": "object",
+  "required": ["type", "url"],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "external_url"
+    },
+    "url": {
+      "$ref": "https://pulse.sdui/schemas/defs.schema.json#/definitions/httpUrl"
+    }
+  }
+}
