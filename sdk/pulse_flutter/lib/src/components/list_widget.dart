@@ -30,6 +30,7 @@ class _PulseListWidget extends StatefulWidget {
 class _PulseListWidgetState extends State<_PulseListWidget> {
   List<Map<String, dynamic>>? _items;
   bool _loading = false;
+  int _requestId = 0;
 
   @override
   void initState() {
@@ -78,20 +79,21 @@ class _PulseListWidgetState extends State<_PulseListWidget> {
       return;
     }
 
+    final requestId = ++_requestId;
     final result = provider(widget.renderContext.screenId);
     if (result is Future<List<Map<String, dynamic>>>) {
       _loading = true;
       _items = null;
       result.then(
         (data) {
-          if (!mounted) return;
+          if (!mounted || requestId != _requestId) return;
           setState(() {
             _items = data;
             _loading = false;
           });
         },
         onError: (Object err) {
-          if (!mounted) return;
+          if (!mounted || requestId != _requestId) return;
           widget.renderContext.onDiagnostic?.call(
             PulseDiagnostic(
               code: 'DATA_PROVIDER_ERROR',

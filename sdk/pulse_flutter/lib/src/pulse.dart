@@ -1,12 +1,18 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'action_dispatcher.dart';
 import 'banner_store.dart';
+import 'cache/memory_cache.dart';
+import 'cache/pulse_cache.dart';
+import 'cache/sqlite_cache.dart';
 import 'component_registry.dart';
+import 'network/pulse_http_client.dart';
 import 'pulse_config.dart';
 import 'pulse_theme.dart';
+import 'sync/pulse_sync_manager.dart';
 
 /// Main Pulse SDK entry point (SDK-1).
 class Pulse {
@@ -30,6 +36,34 @@ class Pulse {
       hostActions: config.hostActions,
       onDiagnostic: config.onDiagnostic,
     );
+
+    final PulseCache resolvedCache =
+        config.cache ??
+        (config.baseUrl != null && !kIsWeb
+            ? SqlitePulseCache()
+            : MemoryPulseCache());
+
+    final PulseHttpClient? resolvedHttp =
+        config.baseUrl != null
+            ? PulseHttpClient(
+              baseUrl: config.baseUrl!,
+              sdkKey: config.sdkKey,
+              sdkVersion: config.contractSdkVersion,
+              client: config.httpClient,
+            )
+            : null;
+
+    syncManager = PulseSyncManager(
+      cache: resolvedCache,
+      bannerStore: bannerStore,
+      httpClient: resolvedHttp,
+      prefetchScreenIds: config.prefetchScreenIds,
+      updateInterval: config.updateInterval,
+      onDiagnostic: config.onDiagnostic,
+      onThemeUpdated: (updated) {
+        theme = updated;
+      },
+    );
   }
 
   static Pulse? _instance;
@@ -47,13 +81,16 @@ class Pulse {
   static bool get isInitialized => _instance != null;
 
   static Pulse init(PulseConfig config) {
+    _instance?.syncManager.dispose();
     final sdk = Pulse._(config);
     _instance = sdk;
+    unawaited(sdk.syncManager.start());
     return sdk;
   }
 
   /// Visible for testing.
   static void reset() {
+    _instance?.syncManager.dispose();
     _instance = null;
   }
 
@@ -62,6 +99,7 @@ class Pulse {
   final ComponentRegistry registry;
   PulseTheme theme;
   late final PulseActionDispatcher actionDispatcher;
+  late final PulseSyncManager syncManager;
   final Map<String, PulseDataProvider> _dataProviders;
   final Map<String, String> _localScreens = <String, String>{};
   PulseScreenLoader? _screenLoader;
@@ -108,9 +146,8 @@ class Pulse {
     if (loader != null) {
       return await loader(screenId);
     }
-    throw StateError(
-      'No local screen or screenLoader registered for screenId "$screenId".',
-    );
+    await syncManager.start();
+    return syncManager.loadScreen(screenId);
   }
 
   void reportDiagnostic(PulseDiagnostic diagnostic) {

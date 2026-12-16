@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:http/http.dart' as http;
 import 'package:pulse_contract/pulse_contract.dart';
 
+import 'cache/pulse_cache.dart';
 import 'pulse_theme.dart';
 
 enum DiagnosticSeverity { info, warning, error }
@@ -44,7 +46,11 @@ typedef PulseScreenLoader = FutureOr<String> Function(String screenId);
 class PulseConfig {
   const PulseConfig({
     required this.sdkKey,
+    this.baseUrl,
     this.prefetchScreenIds = const [],
+    this.updateInterval = const Duration(minutes: 5),
+    this.cache,
+    this.httpClient,
     this.enableProductAnalytics = true,
     this.enableErrorReporting = true,
     this.contractSdkVersion = '1.0.0',
@@ -61,7 +67,14 @@ class PulseConfig {
   });
 
   final String sdkKey;
+
+  /// Backend base URL (e.g. `https://api.pulse.example`). When null, runs in
+  /// local-only mode without network sync.
+  final String? baseUrl;
   final List<String> prefetchScreenIds;
+  final Duration updateInterval;
+  final PulseCache? cache;
+  final http.Client? httpClient;
   final bool enableProductAnalytics;
   final bool enableErrorReporting;
 

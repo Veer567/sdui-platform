@@ -54,7 +54,22 @@ class _PulseScreenState extends State<PulseScreen> {
   @override
   void initState() {
     super.initState();
+    Pulse.instance.syncManager.addListener(_onSyncUpdated);
     _load();
+  }
+
+  @override
+  void dispose() {
+    if (Pulse.isInitialized) {
+      Pulse.instance.syncManager.removeListener(_onSyncUpdated);
+    }
+    super.dispose();
+  }
+
+  void _onSyncUpdated() {
+    if (widget.rawJson == null && mounted) {
+      _load();
+    }
   }
 
   @override
