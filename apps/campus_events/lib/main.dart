@@ -1,32 +1,90 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pulse_flutter/pulse_flutter.dart';
 
+void initCampusPulse({PulseNavigationCallback? onNavigate}) {
+  Pulse.init(
+    PulseConfig(
+      sdkKey: 'campus-events-local-dev',
+      screenLoader:
+          (screenId) => rootBundle.loadString('assets/$screenId.json'),
+      onNavigate: onNavigate,
+      dataProviders: {
+        'todays_events':
+            (_) => [
+              {
+                'id': 'evt-1',
+                'title': 'Opening Keynote: Server-Driven UI',
+                'time': '10:00 AM',
+                'location': 'Main Auditorium',
+              },
+              {
+                'id': 'evt-2',
+                'title': 'Flutter & Design Tokens Workshop',
+                'time': '2:00 PM',
+                'location': 'Innovation Lab 2',
+              },
+            ],
+      },
+    ),
+  );
+}
+
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  initCampusPulse();
   runApp(const CampusEventsApp());
 }
 
-/// Demo host app. Pulse-managed screens replace this placeholder from Phase 2 on.
-class CampusEventsApp extends StatelessWidget {
-  const CampusEventsApp({super.key});
+/// Demo host app rendering Pulse screens from local fixture assets (Phase 2).
+class CampusEventsApp extends StatefulWidget {
+  const CampusEventsApp({super.key, this.onNavigate});
+
+  final PulseNavigationCallback? onNavigate;
+
+  @override
+  State<CampusEventsApp> createState() => _CampusEventsAppState();
+}
+
+class _CampusEventsAppState extends State<CampusEventsApp> {
+  final GlobalKey<NavigatorState> _navKey = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    if (!Pulse.isInitialized || widget.onNavigate != null) {
+      initCampusPulse(onNavigate: _handleNavigate);
+    } else {
+      Pulse.instance.registerNavigation(_handleNavigate);
+    }
+  }
+
+  void _handleNavigate(String screenId, Map<String, Object>? params) {
+    if (widget.onNavigate != null) {
+      widget.onNavigate!(screenId, params);
+      return;
+    }
+    _navKey.currentState?.push(
+      MaterialPageRoute<void>(
+        builder:
+            (_) => Scaffold(
+              appBar: AppBar(title: Text(screenId)),
+              body: Center(child: Text('Host route for "$screenId"')),
+            ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: _navKey,
       title: 'Campus Events',
       theme: ThemeData(colorSchemeSeed: const Color(0xFF0F1D38)),
-      home: const HomePage(),
-    );
-  }
-}
-
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Campus Events')),
-      body: const Center(child: Text('Pulse SDK $pulseSdkVersion')),
+      home: Scaffold(
+        appBar: AppBar(title: const Text('Campus Events')),
+        body: const PulseScreen(screenId: 'home'),
+      ),
     );
   }
 }

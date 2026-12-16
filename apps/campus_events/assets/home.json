@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "screenId": "home",
+  "root": {
+    "id": "root",
+    "type": "column",
+    "props": {
+      "spacing": "space.md",
+      "align": "stretch"
+    },
+    "children": [
+      {
+        "id": "fest",
+        "type": "banner",
+        "props": {
+          "title": "Tech Fest 2027",
+          "message": "Tap to view full schedule",
+          "variant": "info",
+          "dismissible": true
+        },
+        "action": {
+          "type": "navigate",
+          "screenId": "tech-fest"
+        }
+      },
+      {
+        "id": "today-heading",
+        "type": "text",
+        "props": {
+          "value": "Today's Events",
+          "style": "text.title",
+          "color": "color.textPrimary"
+        }
+      },
+      {
+        "id": "today",
+        "type": "list",
+        "props": {
+          "provider": "todays_events",
+          "emptyText": "No events today",
+          "spacing": "space.sm"
+        },
+        "itemTemplate": {
+          "id": "event-card",
+          "type": "card",
+          "props": {
+            "padding": "space.md",
+            "backgroundColor": "color.surface"
+          },
+          "children": [
+            {
+              "id": "event-title",
+              "type": "text",
+              "props": {
+                "value": "{{item.title}}",
+                "style": "text.title",
+                "color": "color.textPrimary"
+              }
+            },
+            {
+              "id": "event-room",
+              "type": "text",
+              "props": {
+                "value": "{{item.time}} • {{item.location}}",
+                "style": "text.caption",
+                "color": "color.textSecondary"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
