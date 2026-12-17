@@ -6,8 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pulse_flutter/pulse_flutter.dart';
 
 PulseTheme _loadTheme(String name) {
-  final raw =
-      File('../../contract/fixtures/tokens/$name.json').readAsStringSync();
+  final raw = File(
+    '../../contract/fixtures/tokens/$name.json',
+  ).readAsStringSync();
   return PulseTheme.fromTokenSet(
     TokenSet.fromJson(jsonDecode(raw) as Map<String, dynamic>),
   );

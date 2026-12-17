@@ -10,6 +10,7 @@ import 'component_registry.dart';
 import 'pulse.dart';
 import 'pulse_config.dart';
 import 'pulse_theme.dart';
+import 'sync/pulse_sync_manager.dart';
 
 class PulseScreenValidationException implements Exception {
   const PulseScreenValidationException(this.screenId, this.issues);
@@ -46,7 +47,8 @@ class PulseScreen extends StatefulWidget {
 }
 
 class _PulseScreenState extends State<PulseScreen> {
-  PulseScreen? _widget;
+  int _requestGeneration = 0;
+  PulseSyncManager? _syncManager;
   Object? _error;
   contract.PulseScreen? _parsedScreen;
   bool _loading = true;
@@ -54,14 +56,17 @@ class _PulseScreenState extends State<PulseScreen> {
   @override
   void initState() {
     super.initState();
-    Pulse.instance.syncManager.addListener(_onSyncUpdated);
+    _syncManager = Pulse.instance.syncManager;
+    _syncManager!.addListener(_onSyncUpdated);
     _load();
   }
 
   @override
   void dispose() {
-    if (Pulse.isInitialized) {
-      Pulse.instance.syncManager.removeListener(_onSyncUpdated);
+    ++_requestGeneration;
+    final syncManager = _syncManager;
+    if (syncManager != null && !syncManager.isDisposed) {
+      syncManager.removeListener(_onSyncUpdated);
     }
     super.dispose();
   }
@@ -82,7 +87,10 @@ class _PulseScreenState extends State<PulseScreen> {
   }
 
   Future<void> _load() async {
-    _widget = widget;
+    final requestId = ++_requestGeneration;
+    final targetScreenId = widget.screenId;
+    final inlineRawJson = widget.rawJson;
+
     setState(() {
       _loading = true;
       _error = null;
@@ -91,7 +99,9 @@ class _PulseScreenState extends State<PulseScreen> {
 
     try {
       final sdk = Pulse.instance;
-      final raw = widget.rawJson ?? await sdk.loadScreenJson(widget.screenId);
+      final raw = inlineRawJson ?? await sdk.loadScreenJson(targetScreenId);
+      if (!mounted || requestId != _requestGeneration) return;
+
       final validation = validateScreen(raw);
 
       for (final issue in validation.issues) {
@@ -99,19 +109,18 @@ class _PulseScreenState extends State<PulseScreen> {
           PulseDiagnostic(
             code: issue.code,
             message: issue.message,
-            severity:
-                issue.severity == IssueSeverity.fatal
-                    ? DiagnosticSeverity.error
-                    : DiagnosticSeverity.warning,
+            severity: issue.severity == IssueSeverity.fatal
+                ? DiagnosticSeverity.error
+                : DiagnosticSeverity.warning,
             componentId: issue.componentId,
-            screenId: widget.screenId,
+            screenId: targetScreenId,
           ),
         );
       }
 
       if (validation.hasFatalIssues) {
         throw PulseScreenValidationException(
-          widget.screenId,
+          targetScreenId,
           validation.issues
               .where((i) => i.severity == IssueSeverity.fatal)
               .toList(),
@@ -121,13 +130,13 @@ class _PulseScreenState extends State<PulseScreen> {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
       final parsed = contract.PulseScreen.fromJson(decoded);
 
-      if (!mounted || _widget != widget) return;
+      if (!mounted || requestId != _requestGeneration) return;
       setState(() {
         _parsedScreen = parsed;
         _loading = false;
       });
     } catch (err) {
-      if (!mounted || _widget != widget) return;
+      if (!mounted || requestId != _requestGeneration) return;
       setState(() {
         _error = err;
         _loading = false;

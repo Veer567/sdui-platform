@@ -59,7 +59,9 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: PulseScreen(screenId: 'home'))),
+      const MaterialApp(
+        home: Scaffold(body: PulseScreen(screenId: 'home')),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Online Campus Events'), findsOneWidget);
@@ -80,7 +82,9 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: PulseScreen(screenId: 'home'))),
+      const MaterialApp(
+        home: Scaffold(body: PulseScreen(screenId: 'home')),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Online Campus Events'), findsOneWidget);

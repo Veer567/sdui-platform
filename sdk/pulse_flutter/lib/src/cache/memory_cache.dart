@@ -47,14 +47,13 @@ class MemoryPulseCache implements PulseCache {
     var total = _screens.values.fold<int>(0, (sum, s) => sum + s.byteSize);
     if (total <= maxCacheBytes) return;
 
-    final sorted =
-        _screens.values.toList()
-          ..sort((a, b) => a.lastAccessedAtMs.compareTo(b.lastAccessedAtMs));
+    final sorted = _screens.values.toList()
+      ..sort((a, b) => a.lastAccessedAtMs.compareTo(b.lastAccessedAtMs));
 
     for (final candidate in sorted) {
       if (total <= maxCacheBytes) break;
-      if (candidate.screenId == protectedScreenId && _screens.length == 1) {
-        break;
+      if (candidate.screenId == protectedScreenId) {
+        continue;
       }
       _screens.remove(candidate.screenId);
       total -= candidate.byteSize;

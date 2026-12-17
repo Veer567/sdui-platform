@@ -8,86 +8,115 @@ import 'package:http/testing.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:pulse_flutter/pulse_flutter.dart';
 
-/// Phase 4 emulator/integration test: render online, then render offline (SPEC §11).
+/// Phase 4 emulator/integration test: real SQLite + filesystem persistence
+/// across SDK close and reopen, then offline rendering (SPEC §11, SDK-7, SDK-8).
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  tearDown(Pulse.reset);
+  tearDown(() async => Pulse.resetAsync());
 
-  testWidgets('renders screen from API, then renders offline from cache', (
-    tester,
-  ) async {
-    final sharedCache = MemoryPulseCache();
+  testWidgets(
+    'persists screen to SQLite + filesystem, closes and reopens DB, and renders offline',
+    (tester) async {
+      final tempDir = await Directory.systemTemp.createTemp(
+        'pulse_offline_it_',
+      );
+      addTearDown(() async {
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
 
-    // 1. Online session downloads and caches manifest + home screen
-    final onlineClient = MockClient((req) async {
-      if (req.url.path == '/v1/sdk/manifest') {
-        return http.Response(
-          jsonEncode({
-            'releaseId': 'rel-online-1',
-            'tokenSetVersion': 1,
-            'screens': [
-              {'screenId': 'home', 'version': 1, 'minSdk': '1.0.0'},
-            ],
-          }),
-          200,
-          headers: {'etag': '"m-online"'},
-        );
-      }
-      if (req.url.path == '/v1/sdk/screens/home') {
-        return http.Response(
-          jsonEncode({
-            'schemaVersion': 1,
-            'screenId': 'home',
-            'root': {
-              'id': 'home-title',
-              'type': 'text',
-              'props': {'value': 'Online Campus Events'},
-            },
-          }),
-          200,
-          headers: {'etag': '"s-online"'},
-        );
-      }
-      return http.Response('Not found', 404);
-    });
+      final dbPath = '${tempDir.path}/pulse_cache.db';
+      final cacheDir = '${tempDir.path}/pulse_files';
 
-    Pulse.init(
-      PulseConfig(
-        sdkKey: 'pk_dev_campus_events',
-        baseUrl: 'https://api.pulse.test',
-        prefetchScreenIds: const ['home'],
-        updateInterval: Duration.zero,
-        cache: sharedCache,
-        httpClient: onlineClient,
-      ),
-    );
+      // 1. Online session downloads and caches manifest + home screen into SQLite + filesystem.
+      final onlineClient = MockClient((req) async {
+        if (req.url.path == '/v1/sdk/manifest') {
+          return http.Response(
+            jsonEncode({
+              'releaseId': 'rel-online-1',
+              'tokenSetVersion': 1,
+              'screens': [
+                {'screenId': 'home', 'version': 1, 'minSdk': '1.0.0'},
+              ],
+            }),
+            200,
+            headers: {'etag': '"m-online"'},
+          );
+        }
+        if (req.url.path == '/v1/sdk/screens/home') {
+          return http.Response(
+            jsonEncode({
+              'schemaVersion': 1,
+              'screenId': 'home',
+              'root': {
+                'id': 'home-title',
+                'type': 'text',
+                'props': {'value': 'Last Known Good Campus Events'},
+              },
+            }),
+            200,
+            headers: {'etag': '"s-online"'},
+          );
+        }
+        return http.Response('Not found', 404);
+      });
 
-    await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: PulseScreen(screenId: 'home'))),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Online Campus Events'), findsOneWidget);
+      final firstCache = SqlitePulseCache(dbPath: dbPath, cacheDir: cacheDir);
+      Pulse.init(
+        PulseConfig(
+          sdkKey: 'pk_dev_campus_events',
+          baseUrl: 'https://api.pulse.test',
+          prefetchScreenIds: const ['home'],
+          updateInterval: Duration.zero,
+          cache: firstCache,
+          httpClient: onlineClient,
+        ),
+      );
 
-    // 2. Restart app offline with the same persisted cache
-    Pulse.reset();
-    final offlineClient = MockClient((_) async {
-      throw const SocketException('Airplane mode');
-    });
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: PulseScreen(screenId: 'home')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Last Known Good Campus Events'), findsOneWidget);
 
-    Pulse.init(
-      PulseConfig(
-        sdkKey: 'pk_dev_campus_events',
-        baseUrl: 'https://api.pulse.test',
-        updateInterval: Duration.zero,
-        cache: sharedCache,
-        httpClient: offlineClient,
-      ),
-    );
+      // Verify screen payload file actually exists on disk.
+      final cachedFilePath = await firstCache.debugScreenFilePath('home');
+      expect(cachedFilePath, isNotNull);
+      expect(File(cachedFilePath!).existsSync(), isTrue);
 
-    await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: PulseScreen(screenId: 'home'))),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Online Campus Events'), findsOneWidget);
-  });
+      // 2. Close cache and tear down SDK completely, then recreate SDK with reopened DB and no network.
+      await Pulse.resetAsync();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+
+      final offlineClient = MockClient((_) async {
+        throw const SocketException('Network disabled (airplane mode)');
+      });
+      final reopenedCache = SqlitePulseCache(
+        dbPath: dbPath,
+        cacheDir: cacheDir,
+      );
+
+      Pulse.init(
+        PulseConfig(
+          sdkKey: 'pk_dev_campus_events',
+          baseUrl: 'https://api.pulse.test',
+          updateInterval: Duration.zero,
+          cache: reopenedCache,
+          httpClient: offlineClient,
+        ),
+      );
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: PulseScreen(screenId: 'home')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Last Known Good Campus Events'), findsOneWidget);
+    },
+  );
 }

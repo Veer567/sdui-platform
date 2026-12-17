@@ -43,15 +43,14 @@ class Pulse {
             ? SqlitePulseCache()
             : MemoryPulseCache());
 
-    final PulseHttpClient? resolvedHttp =
-        config.baseUrl != null
-            ? PulseHttpClient(
-              baseUrl: config.baseUrl!,
-              sdkKey: config.sdkKey,
-              sdkVersion: config.contractSdkVersion,
-              client: config.httpClient,
-            )
-            : null;
+    final PulseHttpClient? resolvedHttp = config.baseUrl != null
+        ? PulseHttpClient(
+            baseUrl: config.baseUrl!,
+            sdkKey: config.sdkKey,
+            sdkVersion: config.contractSdkVersion,
+            client: config.httpClient,
+          )
+        : null;
 
     syncManager = PulseSyncManager(
       cache: resolvedCache,
@@ -84,7 +83,17 @@ class Pulse {
     _instance?.syncManager.dispose();
     final sdk = Pulse._(config);
     _instance = sdk;
-    unawaited(sdk.syncManager.start());
+    unawaited(
+      sdk.syncManager.start().catchError((Object err) {
+        sdk.reportDiagnostic(
+          PulseDiagnostic(
+            code: 'SYNC_INIT_ERROR',
+            message: 'Pulse initialization failed: $err',
+            severity: DiagnosticSeverity.error,
+          ),
+        );
+      }),
+    );
     return sdk;
   }
 
@@ -92,6 +101,16 @@ class Pulse {
   static void reset() {
     _instance?.syncManager.dispose();
     _instance = null;
+  }
+
+  /// Awaits cache closure when tearing down SDK instances in tests.
+  static Future<void> resetAsync() async {
+    final current = _instance;
+    _instance = null;
+    if (current != null) {
+      await current.syncManager.close();
+      current.syncManager.dispose();
+    }
   }
 
   final PulseConfig _config;

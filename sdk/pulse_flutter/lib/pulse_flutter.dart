@@ -21,6 +21,7 @@ export 'package:pulse_contract/pulse_contract.dart'
 export 'src/action_dispatcher.dart';
 export 'src/banner_store.dart';
 export 'src/bindings.dart';
+export 'src/cache/filesystem_cache.dart';
 export 'src/cache/memory_cache.dart';
 export 'src/cache/pulse_cache.dart';
 export 'src/cache/sqlite_cache.dart';

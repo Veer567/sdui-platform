@@ -23,10 +23,9 @@ Widget buildPulseCard(
   final borderRadius = (props['borderRadius'] as num?)?.toDouble() ?? 12;
   final elevation = (props['elevation'] as num?)?.toDouble() ?? 1;
 
-  final children =
-      (component.children ?? const [])
-          .map((c) => renderContext.buildComponent(context, c))
-          .toList();
+  final children = (component.children ?? const [])
+      .map((c) => renderContext.buildComponent(context, c))
+      .toList();
 
   Widget body = Padding(
     padding: EdgeInsets.all(paddingVal),
@@ -42,12 +41,11 @@ Widget buildPulseCard(
       button: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(borderRadius),
-        onTap:
-            () => renderContext.actionDispatcher.dispatch(
-              component.action!,
-              componentId: component.id,
-              screenId: renderContext.screenId,
-            ),
+        onTap: () => renderContext.actionDispatcher.dispatch(
+          component.action!,
+          componentId: component.id,
+          screenId: renderContext.screenId,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           child: body,

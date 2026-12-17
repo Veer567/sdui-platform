@@ -51,41 +51,109 @@ class PulseSyncManager extends ChangeNotifier with WidgetsBindingObserver {
   Timer? _timer;
   String? _activeReleaseId;
   bool _started = false;
+  bool _disposed = false;
   bool _observerRegistered = false;
+  Future<void>? _startFuture;
   Future<void>? _inFlightSync;
+  Future<void>? _closeFuture;
 
   String? get activeReleaseId => _activeReleaseId;
+  bool get isDisposed => _disposed;
 
-  Future<void> start() async {
-    if (_started) return;
-    _started = true;
-
-    await cache.init();
-    bannerStore.attachCache(cache);
-    await bannerStore.loadFromCache();
-
-    // Hydrate last-known-good manifest & theme from cache for offline startup (SDK-8).
-    final cachedManifest = await cache.getManifest();
-    if (cachedManifest != null) {
-      _activeReleaseId = cachedManifest.releaseId;
-      _applyTokenSetFromManifestJson(cachedManifest.rawJson);
+  Future<void> start() {
+    if (_disposed) {
+      return Future<void>.error(
+        StateError('PulseSyncManager has been disposed.'),
+      );
+    }
+    if (_started) {
+      return Future<void>.value();
+    }
+    final existing = _startFuture;
+    if (existing != null) {
+      return existing;
     }
 
-    if (httpClient != null) {
+    final future = _performStart();
+    _startFuture = future;
+    future.then(
+      (_) {
+        if (identical(_startFuture, future)) {
+          _startFuture = null;
+        }
+      },
+      onError: (Object _) {
+        if (identical(_startFuture, future)) {
+          _startFuture = null;
+        }
+      },
+    );
+    return future;
+  }
+
+  Future<void> _performStart() async {
+    try {
+      await cache.init();
+      if (_disposed) return;
+
+      bannerStore.attachCache(cache);
+      await bannerStore.loadFromCache();
+      if (_disposed) return;
+
+      // Hydrate last-known-good manifest & theme from cache before initial sync (SDK-8).
+      final cachedManifest = await cache.getManifest();
+      if (_disposed) return;
+      if (cachedManifest != null) {
+        final errors = validateManifestJson(cachedManifest.rawJson);
+        if (errors.isEmpty) {
+          _activeReleaseId = cachedManifest.releaseId;
+          _applyTokenSetFromManifestJson(cachedManifest.rawJson);
+        } else {
+          onDiagnostic?.call(
+            PulseDiagnostic(
+              code: 'INVALID_CACHED_MANIFEST',
+              message: 'Cached manifest failed validation: ${errors.join(' ')}',
+              severity: DiagnosticSeverity.warning,
+            ),
+          );
+        }
+      }
+
+      if (httpClient != null) {
+        if (!_observerRegistered) {
+          try {
+            WidgetsBinding.instance.addObserver(this);
+            _observerRegistered = true;
+          } catch (_) {
+            // Binding may not be initialized in pure Dart unit tests.
+          }
+        }
+
+        if (_timer == null && updateInterval > Duration.zero) {
+          _timer = Timer.periodic(updateInterval, (_) {
+            unawaited(syncNow());
+          });
+        }
+
+        await syncNow();
+        if (_disposed) return;
+      }
+
+      _started = true;
+    } catch (_) {
+      _cleanupLifecycleAndTimer();
+      rethrow;
+    }
+  }
+
+  void _cleanupLifecycleAndTimer() {
+    _timer?.cancel();
+    _timer = null;
+    if (_observerRegistered) {
       try {
-        WidgetsBinding.instance.addObserver(this);
-        _observerRegistered = true;
-      } catch (_) {
-        // Binding may not be initialized in pure Dart unit tests.
-      }
-
-      if (updateInterval > Duration.zero) {
-        _timer = Timer.periodic(updateInterval, (_) {
-          unawaited(syncNow());
-        });
-      }
-
-      await syncNow();
+        WidgetsBinding.instance.removeObserver(this);
+      } catch (_) {}
+      _observerRegistered = false;
     }
   }
 
@@ -115,17 +183,49 @@ class PulseSyncManager extends ChangeNotifier with WidgetsBindingObserver {
       case ManifestNotModified():
         return;
 
-      case ManifestFetchError(:final message):
+      case ManifestFetchError(:final message, :final code):
         onDiagnostic?.call(
           PulseDiagnostic(
-            code: 'MANIFEST_SYNC_ERROR',
+            code: code,
             message: message,
-            severity: DiagnosticSeverity.warning,
+            severity: code == 'INVALID_MANIFEST'
+                ? DiagnosticSeverity.error
+                : DiagnosticSeverity.warning,
           ),
         );
         return;
 
       case ManifestFetched(:final payload, :final rawJson, :final etag):
+        final manifestErrors = validateManifestJson(rawJson);
+        if (manifestErrors.isNotEmpty) {
+          onDiagnostic?.call(
+            PulseDiagnostic(
+              code: 'INVALID_MANIFEST',
+              message:
+                  'Manifest failed validation; keeping last-known-good: ${manifestErrors.join(' ')}',
+              severity: DiagnosticSeverity.error,
+            ),
+          );
+          return;
+        }
+
+        if (payload.tokenSet != null) {
+          final tokenIssues = validateTokenSet(payload.tokenSet);
+          if (tokenIssues.isNotEmpty) {
+            onDiagnostic?.call(
+              PulseDiagnostic(
+                code: 'INVALID_TOKEN_SET',
+                message:
+                    'Manifest tokenSet failed validation; keeping last-known-good manifest and theme.',
+                severity: DiagnosticSeverity.error,
+              ),
+            );
+            return;
+          }
+        }
+
+        if (_disposed) return;
+
         final prevReleaseId = _activeReleaseId;
         _activeReleaseId = payload.releaseId;
 
@@ -138,39 +238,33 @@ class PulseSyncManager extends ChangeNotifier with WidgetsBindingObserver {
           ),
         );
 
+        if (_disposed) return;
+
         if (payload.tokenSet != null) {
-          final tokenIssues = validateTokenSet(payload.tokenSet);
-          if (tokenIssues.isEmpty) {
-            onThemeUpdated?.call(
-              PulseTheme.fromTokenSet(TokenSet.fromJson(payload.tokenSet!)),
-            );
-          } else {
-            onDiagnostic?.call(
-              PulseDiagnostic(
-                code: 'INVALID_TOKEN_SET',
-                message:
-                    'Manifest tokenSet failed validation; keeping existing theme.',
-                severity: DiagnosticSeverity.warning,
-              ),
-            );
-          }
+          onThemeUpdated?.call(
+            PulseTheme.fromTokenSet(TokenSet.fromJson(payload.tokenSet!)),
+          );
         }
 
         // Follow release ID regardless of version ordering (SDK-5).
         if (payload.releaseId != prevReleaseId) {
           final manifestSlugs = payload.screens.map((s) => s.screenId).toSet();
           for (final id in prefetchScreenIds) {
+            if (_disposed) return;
             if (manifestSlugs.contains(id)) {
               await _fetchAndCacheScreen(id, releaseId: payload.releaseId);
             }
           }
-          notifyListeners();
+          if (!_disposed) {
+            notifyListeners();
+          }
         }
         return;
     }
   }
 
   Future<String> loadScreen(String screenId) async {
+    await start();
     final cached = await cache.getScreen(screenId);
     final client = httpClient;
 
@@ -215,7 +309,9 @@ class PulseSyncManager extends ChangeNotifier with WidgetsBindingObserver {
     if (client == null) return null;
 
     final cached = existingCached ?? await cache.getScreen(screenId);
+    if (_disposed) return null;
     final res = await client.fetchScreen(screenId, etag: cached?.etag);
+    if (_disposed) return null;
 
     switch (res) {
       case ScreenNotModified():
@@ -277,10 +373,9 @@ class PulseSyncManager extends ChangeNotifier with WidgetsBindingObserver {
             PulseDiagnostic(
               code: issue.code,
               message: issue.message,
-              severity:
-                  issue.severity == IssueSeverity.fatal
-                      ? DiagnosticSeverity.error
-                      : DiagnosticSeverity.warning,
+              severity: issue.severity == IssueSeverity.fatal
+                  ? DiagnosticSeverity.error
+                  : DiagnosticSeverity.warning,
               componentId: issue.componentId,
               screenId: screenId,
             ),
@@ -322,17 +417,15 @@ class PulseSyncManager extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  Future<void> close() {
+    _disposed = true;
+    _cleanupLifecycleAndTimer();
+    return _closeFuture ??= cache.close();
+  }
+
   @override
   void dispose() {
-    _timer?.cancel();
-    _timer = null;
-    if (_observerRegistered) {
-      try {
-        WidgetsBinding.instance.removeObserver(this);
-      } catch (_) {}
-      _observerRegistered = false;
-    }
-    unawaited(cache.close());
+    unawaited(close());
     super.dispose();
   }
 }

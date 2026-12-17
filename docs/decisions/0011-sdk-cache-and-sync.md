@@ -12,7 +12,7 @@
 ## Decision
 
 1. **Storage backends (`SDK-7`):**
-   - Mobile uses `SqlitePulseCache` (`sqflite`) with three tables: `pulse_manifest`, `pulse_screens`, and `pulse_dismissed_banners`.
+   - Mobile uses `SqlitePulseCache`: SQLite (`sqflite`) stores manifest metadata, screen index/checksums/eviction metadata, and dismissed banners (`pulse_manifest`, `pulse_screens`, `pulse_dismissed_banners`), while `FilesystemScreenStore` persists screen payloads atomically on the filesystem (`screens/`).
    - Flutter Web (and local-only mode) uses `MemoryPulseCache` behind the same `PulseCache` interface.
 2. **Size limit & eviction:**
    - Default `maxCacheBytes` is **10 MB** (`10 * 1024 * 1024` bytes) across cached screens.

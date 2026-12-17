@@ -7,8 +7,8 @@
   },
   "scripts": {
     "lint": "pnpm -r --parallel lint",
-    "typecheck": "pnpm -r --parallel typecheck",
-    "test": "pnpm -r test",
+    "typecheck": "pnpm --filter @pulse/contract build && pnpm -r --parallel typecheck",
+    "test": "pnpm --filter @pulse/contract build && pnpm -r test",
     "build": "pnpm -r build",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

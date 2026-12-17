@@ -11,14 +11,9 @@ Widget buildPulseImage(
   final props = component.props;
   final url = props['url'] as String? ?? '';
   final altRaw = props['alt'];
-  final alt =
-      altRaw != null
-          ? renderContext.resolveText(
-            context,
-            altRaw,
-            componentId: component.id,
-          )
-          : null;
+  final alt = altRaw != null
+      ? renderContext.resolveText(context, altRaw, componentId: component.id)
+      : null;
   final width = (props['width'] as num?)?.toDouble();
   final height = (props['height'] as num?)?.toDouble();
   final fit = _parseFit(props['fit'] as String?);
@@ -52,12 +47,11 @@ Widget buildPulseImage(
 
   if (component.action != null) {
     image = InkWell(
-      onTap:
-          () => renderContext.actionDispatcher.dispatch(
-            component.action!,
-            componentId: component.id,
-            screenId: renderContext.screenId,
-          ),
+      onTap: () => renderContext.actionDispatcher.dispatch(
+        component.action!,
+        componentId: component.id,
+        screenId: renderContext.screenId,
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         child: image,

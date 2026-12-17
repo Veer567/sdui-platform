@@ -114,8 +114,9 @@ class PulseTheme {
     return TextStyle(
       fontSize: token.fontSize,
       fontWeight: _parseFontWeight(token.fontWeight),
-      height:
-          token.lineHeight != null ? token.lineHeight! / token.fontSize : null,
+      height: token.lineHeight != null
+          ? token.lineHeight! / token.fontSize
+          : null,
       fontFamily: token.fontFamily,
       letterSpacing: token.letterSpacing,
     );

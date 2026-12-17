@@ -42,12 +42,11 @@ Widget buildPulseColumn(
 
   if (component.action != null) {
     col = InkWell(
-      onTap:
-          () => renderContext.actionDispatcher.dispatch(
-            component.action!,
-            componentId: component.id,
-            screenId: renderContext.screenId,
-          ),
+      onTap: () => renderContext.actionDispatcher.dispatch(
+        component.action!,
+        componentId: component.id,
+        screenId: renderContext.screenId,
+      ),
       child: col,
     );
   }

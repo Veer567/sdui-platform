@@ -41,17 +41,26 @@ class _PulseListWidgetState extends State<_PulseListWidget> {
   @override
   void didUpdateWidget(covariant _PulseListWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.component != widget.component) {
+    if (oldWidget.component != widget.component ||
+        oldWidget.renderContext.screenId != widget.renderContext.screenId) {
       _loadItems();
     }
   }
 
+  @override
+  void dispose() {
+    ++_requestId;
+    super.dispose();
+  }
+
   void _loadItems() {
+    final requestId = ++_requestId;
     final props = widget.component.props;
     if (props['items'] is List) {
       final rawItems = props['items'] as List;
-      _items =
-          rawItems.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      _items = rawItems
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
       _loading = false;
       return;
     }
@@ -79,8 +88,24 @@ class _PulseListWidgetState extends State<_PulseListWidget> {
       return;
     }
 
-    final requestId = ++_requestId;
-    final result = provider(widget.renderContext.screenId);
+    final FutureOr<List<Map<String, dynamic>>> result;
+    try {
+      result = provider(widget.renderContext.screenId);
+    } catch (err) {
+      widget.renderContext.onDiagnostic?.call(
+        PulseDiagnostic(
+          code: 'DATA_PROVIDER_ERROR',
+          message: 'Data provider "$providerName" failed: $err',
+          severity: DiagnosticSeverity.error,
+          componentId: widget.component.id,
+          screenId: widget.renderContext.screenId,
+        ),
+      );
+      _items = const [];
+      _loading = false;
+      return;
+    }
+
     if (result is Future<List<Map<String, dynamic>>>) {
       _loading = true;
       _items = null;

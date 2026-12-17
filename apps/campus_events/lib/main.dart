@@ -11,27 +11,25 @@ void initCampusPulse({PulseNavigationCallback? onNavigate}) {
       baseUrl: _pulseBaseUrl.isEmpty ? null : _pulseBaseUrl,
       prefetchScreenIds: const ['home'],
       updateInterval: const Duration(seconds: 10),
-      screenLoader:
-          _pulseBaseUrl.isEmpty
-              ? (screenId) => rootBundle.loadString('assets/$screenId.json')
-              : null,
+      screenLoader: _pulseBaseUrl.isEmpty
+          ? (screenId) => rootBundle.loadString('assets/$screenId.json')
+          : null,
       onNavigate: onNavigate,
       dataProviders: {
-        'todays_events':
-            (_) => [
-              {
-                'id': 'evt-1',
-                'title': 'Opening Keynote: Server-Driven UI',
-                'time': '10:00 AM',
-                'location': 'Main Auditorium',
-              },
-              {
-                'id': 'evt-2',
-                'title': 'Flutter & Design Tokens Workshop',
-                'time': '2:00 PM',
-                'location': 'Innovation Lab 2',
-              },
-            ],
+        'todays_events': (_) => [
+          {
+            'id': 'evt-1',
+            'title': 'Opening Keynote: Server-Driven UI',
+            'time': '10:00 AM',
+            'location': 'Main Auditorium',
+          },
+          {
+            'id': 'evt-2',
+            'title': 'Flutter & Design Tokens Workshop',
+            'time': '2:00 PM',
+            'location': 'Innovation Lab 2',
+          },
+        ],
       },
     ),
   );
@@ -73,11 +71,10 @@ class _CampusEventsAppState extends State<CampusEventsApp> {
     }
     _navKey.currentState?.push(
       MaterialPageRoute<void>(
-        builder:
-            (_) => Scaffold(
-              appBar: AppBar(title: Text(screenId)),
-              body: Center(child: Text('Host route for "$screenId"')),
-            ),
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(screenId)),
+          body: Center(child: Text('Host route for "$screenId"')),
+        ),
       ),
     );
   }

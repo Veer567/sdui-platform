@@ -2,6 +2,101 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:pulse_contract/pulse_contract.dart';
+
+final RegExp _manifestScreenIdRe = RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$');
+final RegExp _manifestSemverRe = RegExp(r'^\d+\.\d+\.\d+$');
+final RegExp _manifestWhitespaceRe = RegExp(r'\s');
+
+/// Validates a decoded manifest JSON map before caching or applying it.
+/// Returns a list of human-readable validation errors (empty when valid).
+List<String> validateManifestMap(Map<String, dynamic> json) {
+  final errors = <String>[];
+
+  final releaseId = json['releaseId'];
+  if (releaseId is! String ||
+      releaseId.isEmpty ||
+      releaseId.length > 128 ||
+      _manifestWhitespaceRe.hasMatch(releaseId)) {
+    errors.add(
+      'Manifest "releaseId" must be a non-empty identifier without whitespace.',
+    );
+  }
+
+  if (json.containsKey('tokenSetVersion') && json['tokenSetVersion'] != null) {
+    final tsv = json['tokenSetVersion'];
+    if (tsv is! int || tsv < 1) {
+      errors.add(
+        'Manifest "tokenSetVersion" must be a positive integer when present.',
+      );
+    }
+  }
+
+  if (json.containsKey('tokenSet') && json['tokenSet'] != null) {
+    final rawTokenSet = json['tokenSet'];
+    if (rawTokenSet is! Map) {
+      errors.add('Manifest "tokenSet" must be an object when present.');
+    } else {
+      final tokenIssues = validateTokenSet(
+        Map<String, dynamic>.from(rawTokenSet),
+      );
+      for (final issue in tokenIssues) {
+        errors.add('Invalid tokenSet (${issue.path}): ${issue.message}');
+      }
+    }
+  }
+
+  final screens = json['screens'];
+  if (screens is! List) {
+    errors.add('Manifest "screens" must be a JSON array.');
+    return errors;
+  }
+
+  final seenScreenIds = <String>{};
+  for (var i = 0; i < screens.length; i++) {
+    final entry = screens[i];
+    if (entry is! Map) {
+      errors.add('Manifest screens[$i] must be an object.');
+      continue;
+    }
+
+    final screenId = entry['screenId'];
+    if (screenId is! String || !_manifestScreenIdRe.hasMatch(screenId)) {
+      errors.add(
+        'Manifest screens[$i].screenId must be a valid slug (lowercase alphanumeric and hyphens).',
+      );
+    } else if (!seenScreenIds.add(screenId)) {
+      errors.add('Manifest contains duplicate screenId "$screenId".');
+    }
+
+    final version = entry['version'];
+    if (version is! int || version < 1) {
+      errors.add('Manifest screens[$i].version must be a positive integer.');
+    }
+
+    final minSdk = entry['minSdk'];
+    if (minSdk is! String || !_manifestSemverRe.hasMatch(minSdk)) {
+      errors.add(
+        'Manifest screens[$i].minSdk must be a valid semver string (x.y.z).',
+      );
+    }
+  }
+
+  return errors;
+}
+
+/// Validates a raw manifest JSON string.
+List<String> validateManifestJson(String rawJson) {
+  try {
+    final decoded = jsonDecode(rawJson);
+    if (decoded is! Map) {
+      return const ['Manifest payload must be a JSON object.'];
+    }
+    return validateManifestMap(Map<String, dynamic>.from(decoded));
+  } catch (err) {
+    return ['Manifest payload is not valid JSON: $err'];
+  }
+}
 
 class ManifestScreenEntry {
   const ManifestScreenEntry({
@@ -36,18 +131,16 @@ class ManifestPayload {
     return ManifestPayload(
       releaseId: json['releaseId'] as String?,
       tokenSetVersion: (json['tokenSetVersion'] as num?)?.toInt(),
-      tokenSet:
-          json['tokenSet'] is Map
-              ? Map<String, dynamic>.from(json['tokenSet'] as Map)
-              : null,
-      screens:
-          screensRaw
-              .map(
-                (e) => ManifestScreenEntry.fromJson(
-                  Map<String, dynamic>.from(e as Map),
-                ),
-              )
-              .toList(),
+      tokenSet: json['tokenSet'] is Map
+          ? Map<String, dynamic>.from(json['tokenSet'] as Map)
+          : null,
+      screens: screensRaw
+          .map(
+            (e) => ManifestScreenEntry.fromJson(
+              Map<String, dynamic>.from(e as Map),
+            ),
+          )
+          .toList(),
     );
   }
 
@@ -78,10 +171,15 @@ class ManifestNotModified extends ManifestFetchResult {
 }
 
 class ManifestFetchError extends ManifestFetchResult {
-  const ManifestFetchError(this.message, {this.statusCode});
+  const ManifestFetchError(
+    this.message, {
+    this.statusCode,
+    this.code = 'MANIFEST_SYNC_ERROR',
+  });
 
   final String message;
   final int? statusCode;
+  final String code;
 }
 
 sealed class ScreenFetchResult {
@@ -126,10 +224,9 @@ class PulseHttpClient {
     required this.sdkVersion,
     http.Client? client,
     this.timeout = const Duration(seconds: 10),
-  }) : baseUrl =
-           baseUrl.endsWith('/')
-               ? baseUrl.substring(0, baseUrl.length - 1)
-               : baseUrl,
+  }) : baseUrl = baseUrl.endsWith('/')
+           ? baseUrl.substring(0, baseUrl.length - 1)
+           : baseUrl,
        _client = client ?? http.Client();
 
   final String baseUrl;
@@ -162,14 +259,31 @@ class PulseHttpClient {
         );
       }
 
-      final decoded = jsonDecode(res.body);
-      if (decoded is! Map<String, dynamic>) {
+      final Object? decoded;
+      try {
+        decoded = jsonDecode(res.body);
+      } catch (err) {
+        return ManifestFetchError(
+          'Manifest response is not valid JSON: $err',
+          code: 'INVALID_MANIFEST',
+        );
+      }
+      if (decoded is! Map) {
         return const ManifestFetchError(
           'Manifest response is not a JSON object.',
+          code: 'INVALID_MANIFEST',
+        );
+      }
+      final manifestMap = Map<String, dynamic>.from(decoded);
+      final validationErrors = validateManifestMap(manifestMap);
+      if (validationErrors.isNotEmpty) {
+        return ManifestFetchError(
+          'Invalid manifest: ${validationErrors.join(' ')}',
+          code: 'INVALID_MANIFEST',
         );
       }
       return ManifestFetched(
-        payload: ManifestPayload.fromJson(decoded),
+        payload: ManifestPayload.fromJson(manifestMap),
         rawJson: res.body,
         etag: res.headers['etag'],
       );

@@ -42,12 +42,11 @@ Widget buildPulseRow(
 
   if (component.action != null) {
     row = InkWell(
-      onTap:
-          () => renderContext.actionDispatcher.dispatch(
-            component.action!,
-            componentId: component.id,
-            screenId: renderContext.screenId,
-          ),
+      onTap: () => renderContext.actionDispatcher.dispatch(
+        component.action!,
+        componentId: component.id,
+        screenId: renderContext.screenId,
+      ),
       child: row,
     );
   }
