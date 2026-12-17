@@ -18,18 +18,17 @@ Widget buildPulseButton(
   final disabled = props['disabled'] as bool? ?? false;
   final fullWidth = props['fullWidth'] as bool? ?? false;
 
-  final VoidCallback? onPressed =
-      disabled
-          ? null
-          : () {
-            if (component.action != null) {
-              renderContext.actionDispatcher.dispatch(
-                component.action!,
-                componentId: component.id,
-                screenId: renderContext.screenId,
-              );
-            }
-          };
+  final VoidCallback? onPressed = disabled
+      ? null
+      : () {
+          if (component.action != null) {
+            renderContext.actionDispatcher.dispatch(
+              component.action!,
+              componentId: component.id,
+              screenId: renderContext.screenId,
+            );
+          }
+        };
 
   final primary = renderContext.theme.resolveColor('color.primary');
   final onPrimary = renderContext.theme.resolveColor(

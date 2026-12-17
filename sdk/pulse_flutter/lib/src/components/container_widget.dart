@@ -23,10 +23,9 @@ Widget buildPulseContainer(
   final width = (props['width'] as num?)?.toDouble();
   final height = (props['height'] as num?)?.toDouble();
 
-  final children =
-      (component.children ?? const [])
-          .map((c) => renderContext.buildComponent(context, c))
-          .toList();
+  final children = (component.children ?? const [])
+      .map((c) => renderContext.buildComponent(context, c))
+      .toList();
 
   Widget? child;
   if (children.length == 1) {
@@ -46,26 +45,26 @@ Widget buildPulseContainer(
     margin: margin > 0 ? EdgeInsets.all(margin) : null,
     decoration: BoxDecoration(
       color: bgToken != null ? renderContext.theme.resolveColor(bgToken) : null,
-      border:
-          borderToken != null
-              ? Border.all(color: renderContext.theme.resolveColor(borderToken))
-              : null,
-      borderRadius:
-          borderRadius > 0 ? BorderRadius.circular(borderRadius) : null,
+      border: borderToken != null
+          ? Border.all(color: renderContext.theme.resolveColor(borderToken))
+          : null,
+      borderRadius: borderRadius > 0
+          ? BorderRadius.circular(borderRadius)
+          : null,
     ),
     child: child,
   );
 
   if (component.action != null) {
     box = InkWell(
-      borderRadius:
-          borderRadius > 0 ? BorderRadius.circular(borderRadius) : null,
-      onTap:
-          () => renderContext.actionDispatcher.dispatch(
-            component.action!,
-            componentId: component.id,
-            screenId: renderContext.screenId,
-          ),
+      borderRadius: borderRadius > 0
+          ? BorderRadius.circular(borderRadius)
+          : null,
+      onTap: () => renderContext.actionDispatcher.dispatch(
+        component.action!,
+        componentId: component.id,
+        screenId: renderContext.screenId,
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         child: box,

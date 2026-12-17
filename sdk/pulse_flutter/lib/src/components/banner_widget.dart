@@ -22,14 +22,13 @@ Widget buildPulseBanner(
         componentId: component.id,
       );
       final messageRaw = props['message'];
-      final message =
-          messageRaw != null
-              ? renderContext.resolveText(
-                context,
-                messageRaw,
-                componentId: component.id,
-              )
-              : null;
+      final message = messageRaw != null
+          ? renderContext.resolveText(
+              context,
+              messageRaw,
+              componentId: component.id,
+            )
+          : null;
       final variant = props['variant'] as String? ?? 'info';
       final dismissible = props['dismissible'] as bool? ?? false;
 
@@ -98,12 +97,11 @@ Widget buildPulseBanner(
           label: title,
           child: InkWell(
             borderRadius: BorderRadius.circular(8),
-            onTap:
-                () => renderContext.actionDispatcher.dispatch(
-                  component.action!,
-                  componentId: component.id,
-                  screenId: renderContext.screenId,
-                ),
+            onTap: () => renderContext.actionDispatcher.dispatch(
+              component.action!,
+              componentId: component.id,
+              screenId: renderContext.screenId,
+            ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: content,

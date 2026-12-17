@@ -37,14 +37,12 @@ void main() {
             sdkKey: 'test-key',
             contractSdkVersion: '1.2.0',
             dataProviders: {
-              'todays_events':
-                  (_) => [
-                    {'title': 'Sample Event'},
-                  ],
-              'upcoming_events':
-                  (_) => [
-                    {'name': 'Workshop'},
-                  ],
+              'todays_events': (_) => [
+                {'title': 'Sample Event'},
+              ],
+              'upcoming_events': (_) => [
+                {'name': 'Workshop'},
+              ],
             },
           ),
         );
@@ -52,7 +50,9 @@ void main() {
         final raw = file.readAsStringSync();
         await tester.pumpWidget(
           MaterialApp(
-            home: Scaffold(body: PulseScreen(screenId: name, rawJson: raw)),
+            home: Scaffold(
+              body: PulseScreen(screenId: name, rawJson: raw),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -75,7 +75,9 @@ void main() {
         final raw = file.readAsStringSync();
         await tester.pumpWidget(
           MaterialApp(
-            home: Scaffold(body: PulseScreen(screenId: name, rawJson: raw)),
+            home: Scaffold(
+              body: PulseScreen(screenId: name, rawJson: raw),
+            ),
           ),
         );
         await tester.pumpAndSettle();

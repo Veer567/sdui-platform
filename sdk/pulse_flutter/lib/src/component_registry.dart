@@ -120,17 +120,15 @@ class ComponentRegistry {
     );
 
     if (builder == null || !supported) {
-      final reason =
-          builder == null
-              ? 'Unknown component type "${component.type}"'
-              : 'Component "${component.id}" (type "${component.type}", minSdk "${component.minSdk ?? 'registry'}", action "${component.action?.type ?? 'none'}") is unsupported on SDK ${renderContext.contractSdkVersion}';
+      final reason = builder == null
+          ? 'Unknown component type "${component.type}"'
+          : 'Component "${component.id}" (type "${component.type}", minSdk "${component.minSdk ?? 'registry'}", action "${component.action?.type ?? 'none'}") is unsupported on SDK ${renderContext.contractSdkVersion}';
 
       renderContext.onDiagnostic?.call(
         PulseDiagnostic(
-          code:
-              builder == null
-                  ? 'UNKNOWN_COMPONENT_TYPE'
-                  : 'UNSUPPORTED_COMPONENT',
+          code: builder == null
+              ? 'UNKNOWN_COMPONENT_TYPE'
+              : 'UNSUPPORTED_COMPONENT',
           message: reason,
           severity: DiagnosticSeverity.warning,
           componentId: component.id,

@@ -35,8 +35,8 @@ String resolveLocalizedText(
     if (locale != null) {
       final fullTag =
           locale.countryCode != null && locale.countryCode!.isNotEmpty
-              ? '${locale.languageCode}-${locale.countryCode}'
-              : locale.languageCode;
+          ? '${locale.languageCode}-${locale.countryCode}'
+          : locale.languageCode;
 
       for (final entry in entries.entries) {
         if (entry.key.toLowerCase() == fullTag.toLowerCase()) {

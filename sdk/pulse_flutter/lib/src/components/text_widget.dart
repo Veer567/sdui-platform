@@ -38,12 +38,11 @@ Widget buildPulseText(
       button: true,
       label: value,
       child: InkWell(
-        onTap:
-            () => renderContext.actionDispatcher.dispatch(
-              component.action!,
-              componentId: component.id,
-              screenId: renderContext.screenId,
-            ),
+        onTap: () => renderContext.actionDispatcher.dispatch(
+          component.action!,
+          componentId: component.id,
+          screenId: renderContext.screenId,
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           child: Align(
